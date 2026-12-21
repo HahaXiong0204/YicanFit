@@ -1,0 +1,527 @@
+/* Drink log and weekly reminders */
+.drink-screen [hidden] {
+  display: none !important;
+}
+.drink-screen .sf-card {
+  margin-top: 12px;
+}
+.water-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 23px 25px;
+  min-height: 164px;
+  color: #103755;
+  background:
+    radial-gradient(ellipse at 85% 0%, #f3fbff66, transparent 60%), linear-gradient(127deg, #e5f6ff, #cde8ff);
+  border-radius: 24px;
+  gap: 8px;
+}
+.water-banner > div > span {
+  font-size: 14px;
+  font-weight: 600;
+  color: #245e89;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.water-banner .mi {
+  font-size: 21px;
+  color: #2987cc;
+}
+.water-banner b {
+  display: block;
+  font: 750 clamp(35px, 10vw, 44px) / 1.28 var(--sf-num);
+  letter-spacing: -1px;
+  margin: 10px 0 4px;
+  overflow-wrap: anywhere;
+}
+.water-banner b small {
+  color: #204d70;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.water-banner p {
+  font-size: 14px;
+  margin: 0;
+  color: #285075;
+}
+.drink-level {
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
+  border-radius: 15px 15px 28px 28px;
+  flex: 0 0 90px;
+  height: 111px;
+  box-shadow:
+    0 9px 20px #2474b022,
+    inset 0 0 15px 2px #ffffff72;
+  border: 4px solid #fffffff0;
+  background: #ffffff80;
+  isolation: isolate;
+}
+.drink-wave {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: var(--level);
+  z-index: -1;
+  background: linear-gradient(to bottom, #85d8fa, #66b2f6);
+  animation: drink-fill 0.53s ease-out both;
+}
+.drink-wave:before,
+.drink-wave:after {
+  content: '';
+  width: 175%;
+  height: 17px;
+  position: absolute;
+  top: -9px;
+  left: -35%;
+  background: #78d3fb;
+  border-radius: 49%;
+  transform: rotate(-7deg);
+}
+.drink-wave:before {
+  background: #79c5f581;
+  transform: rotate(8deg);
+}
+.drink-level.empty .drink-wave {
+  display: none;
+}
+.drink-level strong {
+  font: 750 23px/1 var(--sf-num);
+  color: #0e3e66;
+}
+.drink-level strong small {
+  color: inherit;
+  font-size: 13px;
+  font-weight: 680;
+}
+.drink-level.plain .mi {
+  font-size: 38px;
+  color: #7ebbea;
+}
+@keyframes drink-fill {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.drink-cups {
+  margin: 13px 0 16px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.drink-cups button {
+  min-height: 49px;
+  border-radius: 15px;
+  font-size: 15px;
+  letter-spacing: -0.3px;
+  font-weight: 680;
+  padding: 6px 2px;
+  background: white;
+  color: #18547b;
+}
+.drink-cups button small {
+  margin-left: 3px;
+  color: inherit;
+  font-size: 11px;
+  font-weight: 500;
+}
+.drink-cups .default-cup {
+  background: #146eac;
+  color: white;
+  box-shadow: 0 5px 13px #1159a318;
+}
+.drink-alert .sf-row {
+  min-height: 73px;
+}
+.water-next {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  border-top: 1px solid #e7eef2;
+  padding: 4px 0;
+  min-height: 48px;
+  font-size: 13px;
+  font-weight: 530;
+  color: #39556a;
+}
+.water-next .sf-text {
+  color: #1467a1;
+  min-height: 41px;
+  font-size: 13px;
+}
+.drink-advice {
+  color: #4c6575;
+  font-size: 13px;
+  padding: 3px 3px 6px;
+}
+.drink-advice summary {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-weight: 560;
+  min-height: 42px;
+  cursor: pointer;
+  list-style: none;
+}
+.drink-advice summary .mi {
+  font-size: 18px;
+}
+.drink-advice[open] summary .mi {
+  transform: rotate(180deg);
+}
+.drink-advice p,
+.drink-note {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: #526275;
+  line-height: 1.7;
+}
+.water-bars {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  padding: 19px 0 15px;
+}
+.water-bars > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+}
+.water-bars > div > b {
+  font-size: 11px;
+  font-family: var(--sf-num);
+  color: #4c697a;
+  font-weight: 600;
+}
+.water-bars span {
+  display: flex;
+  align-items: flex-end;
+  border-radius: 6px;
+  width: 15px;
+  height: 57px;
+  background: #f0f5fb;
+  overflow: hidden;
+}
+.water-bars i {
+  display: block;
+  width: 100%;
+  border-radius: 6px;
+  background: #a5d3fc;
+}
+.water-bars .current i {
+  background: linear-gradient(180deg, #6bc4f8, #238be0);
+}
+.water-bars .current :is(small, b) {
+  font-weight: 680;
+  color: #1a6496;
+}
+.water-line {
+  padding: 4px 0;
+  color: #475a69;
+}
+.water-line + .water-line {
+  border-top: 1px solid var(--line);
+}
+.water-line > .mi {
+  color: #418ac0;
+  font-size: 20px;
+}
+.water-line b {
+  margin-left: auto;
+  color: #163855;
+}
+.water-line button .mi {
+  font-size: 20px;
+  color: #597378;
+}
+.drink-empty {
+  color: var(--muted);
+  font-size: 14px;
+  text-align: center;
+  padding: 18px 0;
+}
+.water-in {
+  padding: 14px 0;
+}
+#drinkForm .drink-options {
+  padding: 4px 16px;
+  margin-top: 13px;
+}
+#drinkForm .drink-choice input,
+#drinkForm .water-week input {
+  min-height: 0;
+}
+.drink-screen .drink-alert {
+  padding-block: 0;
+}
+.drink-screen .sf-title + .sf-card {
+  margin-top: 0;
+  padding-block: 0;
+}
+#drinkForm .drink-options:first-child {
+  margin-top: 0;
+}
+#drinkForm .drink-choice,
+.water-days {
+  padding: 0;
+  margin: 12px 0;
+  min-width: 0;
+  border: 0;
+}
+#drinkForm legend {
+  font-weight: 680;
+  color: #1b2936;
+  font-size: 15px;
+  margin: 0 0 9px;
+  padding: 0;
+}
+#drinkForm .drink-choice > div {
+  display: flex;
+  gap: 5px;
+}
+#drinkForm .drink-choice label {
+  flex: 1 1 0;
+  min-width: 0;
+  display: block;
+  position: relative;
+  margin: 0;
+}
+#drinkForm .drink-choice label span,
+.water-week label span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 42px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #3f5262;
+  font-weight: 540;
+  line-height: 1.3;
+  background: #f3f6f9;
+  border: 1px solid transparent;
+}
+#drinkForm .drink-choice input,
+.water-week input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  margin: 0;
+}
+#drinkForm .drink-choice input:checked + span {
+  color: #0b588b;
+  background: #e4f3ff;
+  border-color: #8ecbf5;
+  font-weight: 700;
+}
+#drinkForm label input:focus-visible + span {
+  outline: 2px solid #2575b0;
+  outline-offset: 1px;
+}
+#drinkForm .drink-choice label:first-child:nth-last-child(5) ~ label span,
+#drinkForm .drink-choice label:first-child:nth-last-child(5) span {
+  font-size: 12px;
+  letter-spacing: -0.15px;
+}
+.water-days {
+  position: relative;
+  display: block;
+}
+.water-presets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 5px;
+  flex-wrap: wrap;
+}
+.water-presets button.sf-pill {
+  font-size: 13px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border-radius: 12px;
+  background: #f3f6f9;
+  color: #415464;
+}
+.water-presets button.sf-pill[aria-pressed='true'] {
+  color: #0c5a8f;
+  background: #e3f3ff;
+  font-weight: 700;
+}
+.water-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 8px;
+}
+.water-week label {
+  min-width: 0;
+  position: relative;
+  cursor: pointer;
+}
+.water-week label span {
+  font-size: 14px;
+  border-radius: 14px;
+}
+.water-week input:checked + span {
+  color: white;
+  background: #176fae;
+}
+#drinkForm .row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+#drinkForm .row label {
+  font-size: 13px;
+  margin: 0;
+  color: #465567;
+}
+#drinkForm .row input,
+#hCustom input {
+  border-radius: 13px;
+  min-height: 45px;
+  background: #f4f7fa;
+  color: var(--ink);
+  padding: 8px 10px;
+  border: 0;
+  width: 100%;
+  min-width: 0;
+}
+#hCustom {
+  margin-bottom: 17px;
+}
+.drink-toggle {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 63px;
+  padding: 10px 0;
+  gap: 8px;
+  cursor: pointer;
+}
+.drink-toggle b {
+  font-size: 15px;
+  font-weight: 650;
+}
+.drink-toggle small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.drink-toggle input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  background: #becbd4;
+  border: 0;
+  min-height: 28px;
+  border-radius: 30px;
+  width: 49px;
+  flex: none;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+}
+.drink-toggle input[type='checkbox']:before {
+  content: '';
+  display: block;
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 5px #16457423;
+  transition: transform 0.18s ease;
+}
+.drink-toggle input:checked {
+  background: #1971ae;
+}
+.drink-toggle input:checked:before {
+  transform: translateX(21px);
+}
+#hSchedule,
+.drink-toggle + .drink-toggle,
+#hRest + label,
+.drink-choice + .drink-toggle {
+  border-top: 1px solid #eaf0f4;
+}
+.drink-preview {
+  margin: 8px 0 11px;
+  font-size: 13px;
+  border-radius: 14px;
+  background: #ecf5fc;
+  color: #244665;
+  padding: 12px 14px;
+}
+.drink-preview b {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.drink-preview span {
+  font-size: 12px;
+  line-height: 1.9;
+  white-space: normal;
+}
+#waterPermission {
+  margin: 13px 0;
+}
+@media (max-width: 360px) {
+  .water-banner {
+    padding: 19px;
+    min-height: 148px;
+  }
+  .drink-level {
+    flex-basis: 74px;
+    height: 94px;
+  }
+  .drink-cups button {
+    font-size: 13px;
+  }
+  .drink-cups button small {
+    font-size: 10px;
+    margin-left: 2px;
+  }
+  #drinkForm .drink-options {
+    padding: 4px 12px;
+  }
+  #drinkForm .drink-choice > div {
+    gap: 3px;
+  }
+  #drinkForm .drink-choice label span {
+    font-size: 12px;
+  }
+  #drinkForm .drink-choice label:first-child:nth-last-child(5) ~ label span,
+  #drinkForm .drink-choice label:first-child:nth-last-child(5) span {
+    font-size: 11px;
+  }
+  .water-bars > div > b {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drink-wave {
+    animation: none;
+  }
+  .drink-toggle input[type='checkbox']:before {
+    transition: none;
+  }
+}

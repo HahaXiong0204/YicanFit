@@ -1,0 +1,618 @@
+:root {
+  --green: #107251;
+  --paper: #f7faf7;
+  --ink: #15372f;
+  --muted: #556d65;
+  --line: #e2ece5;
+  --soft: #e5f6eb;
+  --white: #fff;
+  --gutter: 20px;
+}
+body {
+  background: linear-gradient(#e7f9ec, #f7faf7 290px) fixed;
+  min-height: 100vh;
+}
+main {
+  padding: 18px var(--gutter) 100px;
+}
+nav {
+  width: min(100%, 560px);
+  bottom: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fffffff5;
+  border-top: 1px solid var(--line);
+  padding: 7px 6px 11px;
+  box-shadow: none;
+}
+nav button {
+  width: 25%;
+  font-size: 12px;
+  min-height: 52px;
+}
+nav button .mi {
+  font-size: 23px;
+  width: 54px;
+  height: 31px;
+  border-radius: 20px;
+}
+nav button.active .mi {
+  background: #dcf5e5;
+}
+.primary,
+.secondary,
+.flow-footer .primary.wide {
+  border-radius: 17px;
+  min-height: 50px;
+  line-height: 1.35;
+  font-size: 16px;
+}
+.primary {
+  background: var(--green);
+  color: white;
+}
+button.link {
+  color: var(--green);
+  min-height: 48px;
+  font-weight: 550;
+  font-size: 14px;
+}
+button:disabled {
+  opacity: 0.52;
+}
+button:focus-visible {
+  outline-offset: -2px;
+}
+.link .mi,
+small .mi {
+  font-size: 19px;
+}
+#toast.show {
+  pointer-events: auto;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  justify-content: space-between;
+  width: max-content;
+  max-width: 90%;
+}
+#toast .undoAction {
+  color: #befad9;
+  font-weight: 700;
+  min-width: 48px;
+  padding: 0;
+  line-height: 1;
+  min-height: 32px;
+}
+.dayTop,
+.dayTop > b,
+.dailyHead,
+.dailyActions,
+.dailyRow,
+.menuCover,
+.totals,
+.basketRow,
+#foodFilter,
+.weekStrip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.dayTop,
+.dailyHead,
+.totals {
+  justify-content: space-between;
+}
+.dayTop {
+  margin-bottom: 10px;
+}
+.dayTop > b {
+  font-size: 17px;
+}
+.dayTop > b .mi {
+  color: var(--green);
+}
+.dayTop h1,
+.todayHero h1,
+.liveCourse h1 {
+  font-size: 26px;
+  letter-spacing: -0.4px;
+  margin: 0;
+  font-weight: 750;
+  line-height: 1.4;
+}
+.dailyHead {
+  min-height: 38px;
+  margin: 16px 0 6px;
+}
+.dailyHead h2 {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 0;
+}
+.dailyHead:has(.link) {
+  margin: 12px 0 4px;
+}
+.dayTop + small,
+.paper small,
+.menuCover small,
+.dailyRow small,
+.basketRow small,
+.fitHero small,
+.liveCourse small,
+.flow-footer small,
+#aiStrip small {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  font-weight: 400;
+  display: block;
+}
+.paper {
+  padding: 2px 16px;
+  background: white;
+  box-shadow: 0 4px 18px #15472706;
+  border-radius: 22px;
+}
+.todayHero {
+  padding: 16px;
+}
+.todayHero .split {
+  gap: 6px;
+}
+.todayHero img {
+  width: 30%;
+  max-width: 100px;
+  margin: -8px 0 0;
+  animation: beanFloat 5s ease-in-out infinite;
+}
+@keyframes beanFloat {
+  50% {
+    transform: translateY(-3px) rotate(2deg);
+  }
+}
+.todayHero h1 {
+  margin-top: 7px;
+  font-size: 24px;
+}
+.todayHero .dailyActions {
+  margin-top: 17px;
+}
+.dailyActions > button {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  padding: 9px 5px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.todayHero .primary {
+  flex: 1.45;
+}
+.dailyActions .secondary {
+  background: white;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1.3px #d6e6dc;
+}
+.dailyActions .mi {
+  font-size: 22px;
+}
+.dailyRow {
+  padding: 10px 0;
+  text-align: left;
+  min-height: 72px;
+  width: 100%;
+  font-size: 15px;
+}
+.dailyRow + .dailyRow,
+.totals,
+.basketRow + .basketRow {
+  border-top: 1px solid var(--line);
+}
+.dailyRow > .mi,
+.foodName > .mi {
+  color: #688477;
+  font-size: 19px;
+}
+.dailyRow b,
+.basketRow b {
+  font-weight: 650;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.dailyRow .grow small {
+  margin-top: 4px;
+}
+.dailyRow em {
+  font-weight: bold;
+  color: var(--green);
+  font-style: normal;
+}
+.totals {
+  padding: 12px 0;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.totals small {
+  font-size: 12px;
+}
+.dotIcon {
+  display: grid;
+  place-items: center;
+  background: #e1f6e8;
+  color: var(--green);
+  border-radius: 15px;
+  flex: 0 0 44px;
+  height: 44px;
+  width: 44px;
+}
+.dotIcon.blue {
+  color: #2d5778;
+  background: #e5f0fc;
+}
+.dotIcon.gold {
+  color: #884f09;
+  background: #fff0d9;
+}
+.menuCover {
+  text-align: left;
+  justify-content: space-between;
+  width: 100%;
+  padding: 17px 14px 17px 19px;
+  border-radius: 23px;
+  min-height: 142px;
+  gap: 5px;
+  background: linear-gradient(116deg, #124b3b, #24765a);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.menuCover:before {
+  content: '';
+  position: absolute;
+  right: -44px;
+  top: -35px;
+  height: 218px;
+  width: 218px;
+  border-radius: 50%;
+  background: #e8ffbc16;
+  box-shadow: 0 0 0 21px #eeffcb0a;
+  z-index: -1;
+}
+.menuCover b {
+  font-size: 21px;
+  line-height: 1.38;
+  margin: 8px 0 12px;
+  display: block;
+  color: #fff;
+}
+.menuCover small {
+  color: #f0fff2;
+}
+.menuCover img {
+  width: 34%;
+  max-width: 125px;
+  filter: drop-shadow(0 7px 7px #0d352a33);
+}
+.pinned {
+  margin-top: 12px;
+}
+.miniSwitch {
+  font-size: 13px;
+  color: var(--muted);
+}
+[aria-pressed='true'] .miniSwitch {
+  color: var(--green);
+  font-weight: bold;
+}
+.dailyMore {
+  margin-top: 19px;
+}
+.dailyMore summary,
+details > summary {
+  padding: 13px 0;
+  color: #466659;
+}
+.weekStrip {
+  margin: 14px -9px 10px;
+  gap: 0;
+}
+.weekStrip button {
+  flex: 1;
+  border-radius: 16px;
+  min-width: 0;
+  font-size: 13px;
+  padding: 9px 0;
+}
+.weekStrip b {
+  display: block;
+  font-size: 17px;
+  margin-top: 4px;
+}
+.weekStrip .chosen {
+  background: var(--green);
+  color: #fff;
+}
+.slotTime {
+  width: 45px;
+  color: var(--muted);
+  font-size: 13px;
+}
+.fitHero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 17px 16px;
+  background: linear-gradient(116deg, #dbf6de, #c6edd5);
+  border-radius: 24px;
+  margin-bottom: 15px;
+  min-height: 166px;
+}
+.fitHero > div {
+  width: 62%;
+}
+.fitHero svg {
+  width: 47%;
+  position: absolute;
+  bottom: 0;
+  right: -1%;
+  z-index: -1;
+}
+.fitHero h2 {
+  font-size: 22px;
+  line-height: 1.34;
+  margin: 10px 0 6px;
+}
+.fitHero b {
+  display: block;
+  font-size: 21px;
+  margin-top: 14px;
+}
+.liveCourse {
+  text-align: center;
+  padding: 20px 6px 5px;
+}
+.liveCourse h1 {
+  margin: 12px 0;
+}
+.timeDial {
+  width: 192px;
+  height: 192px;
+  background: conic-gradient(var(--green) var(--done, 0%), #e0f5e7 0);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 25px auto;
+}
+.timeDial b {
+  background: #fff;
+  display: grid;
+  place-items: center;
+  width: 176px;
+  height: 176px;
+  border-radius: 50%;
+  font-size: 40px;
+  font-variant-numeric: tabular-nums;
+}
+#moveTip {
+  line-height: 1.75;
+  margin-top: 22px;
+}
+#upNext {
+  margin: 17px 0;
+}
+.full-sheet #sheet:is([data-view='batch'], [data-view='basketSearch'], [data-view='sportSession']) {
+  background: white;
+}
+.full-sheet .flow-scroll,
+.full-sheet .flow-footer {
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+#sheet:is([data-view='batch'], [data-view='basketSearch'], [data-view='sportSession']) .flow-scroll {
+  padding-top: 0;
+}
+#sheet:is([data-view='batch'], [data-view='basketSearch']) .flow-head {
+  padding-bottom: 2px;
+}
+.flow-head .round {
+  width: 48px;
+  height: 48px;
+}
+#sheet .basketPic {
+  width: 100%;
+  height: clamp(115px, 22vh, 210px);
+  border-radius: 21px;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: #edf5ec;
+  padding: 0;
+}
+.basketPic img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.basketPic span {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 6px 9px;
+  background: #16372ec7;
+  border-radius: 11px;
+  color: white;
+  font-size: 12px;
+}
+.basketPic .mi {
+  font-size: 17px;
+  margin-right: 4px;
+}
+#aiStrip + .dailyHead {
+  margin-top: 0;
+}
+#aiStrip + .dailyHead h2 {
+  font-size: 17px;
+}
+.basketRow {
+  gap: 4px;
+  min-height: 73px;
+}
+.basketRow button {
+  min-height: 48px;
+  padding: 4px 0;
+}
+.basketRow .foodName {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.foodName.uncertain small {
+  color: #8e5000;
+}
+.basketRow .qty {
+  font-weight: 650;
+  color: var(--green);
+  font-size: 14px;
+  max-width: 42%;
+}
+.removeRow {
+  color: #657f73;
+  min-width: 48px;
+  margin-right: -8px;
+}
+.basketFind {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: white;
+  padding: 2px 0 9px;
+}
+#basketQuery {
+  margin: 0;
+  background: #f2f6f3;
+  border: 1px solid #dae7de;
+  font-size: 16px;
+  font-weight: 400;
+  min-height: 50px;
+}
+#foodFilter {
+  gap: 7px;
+  margin-top: 10px;
+}
+#foodFilter button {
+  flex: 1;
+  min-height: 48px;
+  font-size: 14px;
+  border-radius: 15px;
+  background: #f4f7f4;
+  font-weight: 550;
+  padding: 0 4px;
+}
+#foodFilter button.selected {
+  background: #dcf5e6;
+  color: #076743;
+  box-shadow: inset 0 0 0 1px #bee4cc;
+}
+#foodList .dailyRow {
+  min-height: 74px;
+}
+#foodList .dailyRow > small {
+  max-width: 34%;
+  text-align: right;
+}
+#sheet[data-view='batchUnits'] .pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+#sheet[data-view='batchUnits'] .chip {
+  padding: 5px 2px;
+  font-size: 14px;
+  min-height: 48px;
+}
+#sheet[data-view='courseEdit'] .paper {
+  margin-top: 10px;
+  padding: 4px 11px;
+  background: #f3faf5;
+}
+@media (max-width: 365px) {
+  :root {
+    --gutter: 15px;
+  }
+  .todayHero h1 {
+    font-size: 21px;
+  }
+  .menuCover b {
+    font-size: 18px;
+  }
+  .paper {
+    padding-inline: 12px;
+  }
+  .dailyActions > button {
+    font-size: 15px;
+  }
+  .foodName b,
+  .basketRow .qty {
+    font-size: 14px;
+  }
+  .fitHero svg {
+    width: 42%;
+  }
+  .dailyRow {
+    gap: 8px;
+  }
+  .dailyRow b {
+    font-size: 15px;
+  }
+  .fitHero h2 {
+    font-size: 20px;
+  }
+  .dailyRow > small {
+    font-size: 12px;
+  }
+  .weekStrip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    margin-inline: 0;
+  }
+  .weekStrip b {
+    display: inline;
+    margin-left: 5px;
+  }
+}
+#sheet .basketRow .choiceHint {
+  background: var(--soft);
+  color: var(--green);
+  max-width: 42%;
+  font-size: 14px;
+  padding: 7px 11px;
+  border-radius: 14px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+#sheet[data-view='basketSearch'] .flow-scroll,
+#sheet[data-view='batch'] .flow-scroll {
+  background: #fff;
+}
+.page-content {
+  animation: dailyEnter 0.22s ease-out;
+}
+@keyframes dailyEnter {
+  from {
+    opacity: 0.72;
+    transform: translateY(4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:after,
+  *:before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

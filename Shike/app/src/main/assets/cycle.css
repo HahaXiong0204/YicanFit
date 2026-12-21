@@ -1,0 +1,489 @@
+/* Cycle selection shares the same measurement control as body setup. */
+.sf-length .cycle-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: center;
+  color: #596676;
+  font-size: 13px;
+  margin: 13px auto 0;
+  line-height: 1.6;
+}
+.cycle-person b {
+  color: var(--sf-navy);
+  font-size: 15px;
+}
+.cycle-person b:after {
+  content: '';
+  border-right: 1px solid #c9d2d6;
+  margin-left: 10px;
+}
+.sf-length .sf-measure-face {
+  padding-top: 30px;
+}
+.sf-length .sf-measure-extra {
+  min-height: 0;
+  padding-block: 16px;
+}
+#sheet .sf-length .sf-measure-value input {
+  min-width: 1.26ch;
+}
+.sf-length .plan-ruler-markings {
+  --minor: var(--space) !important;
+}
+#cycleRange {
+  color: #364b50;
+  font-size: 14px;
+  letter-spacing: 0.1px;
+  font-weight: 520;
+  margin-top: 24px;
+  line-height: 1.55;
+}
+.cycle-rec {
+  width: 100%;
+  background: white;
+  border-radius: 19px;
+  padding: 17px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  align-items: center;
+  justify-items: start;
+  text-align: left;
+}
+.cycle-rec span {
+  color: #087453;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 680;
+}
+.cycle-rec i {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  font-weight: 600;
+  font-style: normal;
+  font-size: 13px;
+  color: var(--green);
+}
+.cycle-rec[aria-pressed='false'] i {
+  background: #dcf8ed;
+  padding: 9px 12px;
+  border-radius: 24px;
+}
+.cycle-rec i .mi {
+  font-size: 24px;
+}
+.cycle-rec .mi {
+  font-size: 19px;
+}
+.sf-in .cycle-rec small {
+  line-height: 1.65;
+  font-size: 13px;
+  text-wrap: pretty;
+}
+#sheet .cycle-note {
+  display: block;
+  text-align: center;
+  line-height: 1.5;
+  font-size: 12px;
+  width: 100%;
+  font-weight: 400;
+  margin: 0 0 10px;
+  color: #62717e;
+}
+#sheet[data-view='sf-cycle'] footer,
+#sheet[data-view='sf-planbook'] footer,
+#sheet[data-view='sf-planDay'] footer {
+  display: block;
+}
+.cycle-wait {
+  padding: min(18dvh, 160px) 3px 20px;
+  text-align: center;
+}
+.cycle-wait > div {
+  display: grid;
+  place-items: center;
+  color: #047653;
+  background: #ccf6e7;
+  width: 74px;
+  height: 74px;
+  border-radius: 26px;
+  margin: 0 auto 18px;
+}
+.cycle-wait:not(.stopped) > div .mi {
+  animation: cycleBreath 1.65s ease-in-out infinite alternate;
+}
+.cycle-wait > div .mi {
+  font-size: 35px;
+}
+@keyframes cycleBreath {
+  0% {
+    opacity: 0.62;
+    transform: scale(0.87);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+.cycle-wait .sf-meter {
+  margin: 27px 5% 12px;
+  width: 90%;
+  height: 7px;
+}
+.cycle-wait p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.cycle-wait .sf-link {
+  margin: 25px auto 7px;
+  padding: 12px 20px;
+  color: #076b50;
+}
+.cycle-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 17px 0 5px;
+}
+.sf-in .cycle-summary h2 {
+  font-size: clamp(19px, 5.7vw, 25px);
+  font-weight: 740;
+  letter-spacing: -0.6px;
+  margin: 0;
+}
+.sf-in .cycle-summary small {
+  font-size: 13px;
+  letter-spacing: 0.4px;
+  color: #536370;
+}
+.cycle-totals {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  margin: 12px 0 26px;
+  font-size: 12px;
+  color: #55616e;
+}
+.cycle-totals > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.cycle-totals b {
+  font: 650 15px/1.45 var(--sf-num);
+  color: var(--sf-navy);
+}
+.cycle-totals i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  border-radius: 50%;
+}
+.cycle-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 1px 12px;
+}
+.cycle-sub b {
+  font-size: 18px;
+}
+.cycle-map {
+  padding: 9px 10px 10px;
+  background: #fff;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.cycle-line {
+  display: grid;
+  grid-template-columns: minmax(48px, 1.65fr) repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+  min-height: 54px;
+  text-align: center;
+}
+.cycle-names {
+  min-height: 33px;
+}
+.cycle-names small:first-child {
+  text-align: left;
+  margin-left: 3px;
+}
+.cycle-line > button {
+  color: #233940;
+  border-radius: 11px;
+  display: block;
+  height: 40px;
+  min-height: 0;
+  padding: 0;
+  font: 620 14px/1.3 var(--sf-num);
+  background: none;
+}
+.cycle-line > button:first-child {
+  text-align: left;
+  padding: 1px 0 1px 3px;
+  background: transparent;
+  font-family: inherit;
+}
+.cycle-line > button:first-child b {
+  display: block;
+  font-weight: 680;
+  font-size: 13px;
+}
+.cycle-line > button:first-child small {
+  font-size: 11px;
+}
+.cycle-map button[aria-label*='月1日 '] {
+  letter-spacing: -0.5px;
+  font-size: 12px;
+}
+.cycle-line > button.today {
+  box-shadow: inset 0 0 0 2px #192c39;
+}
+.cycle-line > button.strength {
+  background: #aff3d9;
+  color: #006d4d;
+}
+.cycle-line > button.cardio {
+  background: #d9eafa;
+  color: #285b93;
+}
+.cycle-line > button.rest {
+  background: #f1f3f5;
+  color: #566371;
+}
+.cycle-totals i.strength {
+  background: #2bd596;
+}
+.cycle-totals i.cardio {
+  background: #7db1e9;
+}
+.cycle-totals i.rest {
+  background: #c6cdd4;
+}
+.cycle-explain {
+  font-size: 12px;
+  line-height: 1.7;
+  color: #566371;
+  margin: 14px 2px;
+}
+.cycle-jump,
+.cycle-rest,
+.cycle-steps div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.cycle-jump .sf-text {
+  font-size: 15px;
+  color: #203239;
+}
+.cycle-jump .sf-icon {
+  width: 44px;
+  height: 42px;
+  background: white;
+}
+.cycle-jump button:disabled {
+  opacity: 0.38;
+}
+#sheet[data-view='sf-planDay'] .sf-week {
+  margin: 8px 0 13px;
+}
+.cycle-course {
+  background: #fff;
+  border-radius: 22px;
+  padding: 0;
+  margin: 0;
+}
+.cycle-course summary {
+  cursor: pointer;
+  list-style: none;
+  gap: 8px;
+  justify-content: space-between;
+}
+.cycle-course summary::-webkit-details-marker {
+  display: none;
+}
+.cycle-course summary > i {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #10233073;
+  color: white;
+}
+.cycle-course[open] summary > i {
+  transform: rotate(180deg);
+}
+.cycle-steps,
+.cycle-course .cycle-explain {
+  margin: 0;
+  padding: 14px 17px;
+}
+.cycle-steps div {
+  font-size: 13px;
+  line-height: 1.55;
+  padding-top: 9px;
+}
+.cycle-steps div span {
+  color: #60727a;
+}
+.cycle-rest {
+  background: #fff;
+  padding: 18px;
+  justify-content: start;
+  border-radius: 18px;
+}
+.cycle-rest .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+@media (max-width: 359px) {
+  .cycle-map {
+    padding-inline: 6px;
+  }
+  .cycle-line {
+    gap: 3px;
+  }
+  .cycle-line > button {
+    font-size: 13px;
+    height: 37px;
+  }
+  .cycle-line > button:first-child b {
+    font-size: 12px;
+  }
+  .cycle-rec {
+    padding: 13px;
+  }
+  .cycle-totals {
+    justify-content: space-between;
+    font-size: 11px;
+  }
+  .cycle-totals > span {
+    gap: 3px;
+  }
+  .cycle-totals b {
+    font-size: 13px;
+  }
+}
+@media (max-height: 730px) {
+  .sf-length .cycle-person {
+    margin-top: 5px;
+  }
+  .sf-length .sf-measure-extra {
+    padding: 10px 0;
+  }
+  .sf-length .sf-measure-face {
+    padding: 13px 0 1px;
+  }
+  #cycleRange {
+    margin-top: 15px;
+  }
+  .cycle-summary {
+    padding: 6px 0;
+  }
+  .cycle-totals {
+    margin: 7px 0 16px;
+  }
+  .cycle-line:not(.cycle-names) {
+    min-height: 48px;
+  }
+  #sheet[data-view='sf-planDay'] .sf-draft-class {
+    min-height: 98px;
+    padding-block: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cycle-wait:not(.stopped) > div .mi {
+    animation: none;
+  }
+}
+.cycle-line > button:first-child b {
+  color: #0a6e54;
+}
+.cycle-line > button:first-child b::after {
+  content: '›';
+  font: 600 14px Arial;
+  margin-left: 3px;
+}
+.cycle-map {
+  overflow: clip;
+}
+.cycle-line.cycle-names {
+  position: sticky;
+  top: -6px;
+  background: #fff;
+  z-index: 1;
+}
+.cycle-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 1px;
+  width: 47px;
+  height: 50px;
+  border-radius: 13px;
+  background: #edf1f3;
+  color: #5f6d75;
+  flex: none;
+}
+.cycle-day.strength {
+  background: #d3f7e9;
+  color: #086346;
+}
+.cycle-day.cardio {
+  background: #e5effc;
+  color: #2e5785;
+}
+.cycle-day b {
+  font: 680 16px var(--sf-num);
+}
+.cycle-day small {
+  color: inherit;
+  font-size: 11px;
+}
+.cycle-agenda .sf-row {
+  padding-block: 10px;
+}
+.cycle-food {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  text-align: left;
+  font-size: 14px;
+  color: var(--sf-navy);
+  font-weight: 550;
+}
+.cycle-food small {
+  display: inline-block;
+  margin-right: 9px;
+}
+#sheet[data-view='sf-weekbook'] footer {
+  display: block;
+}
+@media (max-width: 359px) {
+  .cycle-line > button:first-child b:after {
+    display: none;
+  }
+  .cycle-food {
+    font-size: 13px;
+  }
+  .cycle-day {
+    width: 40px;
+  }
+  .cycle-sub small {
+    font-size: 11px;
+  }
+}

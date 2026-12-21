@@ -1,0 +1,384 @@
+.dineTitle.dayTop {
+  margin: 0;
+  min-height: 42px;
+}
+.planWeather,
+.planWeather span,
+.pickCity,
+.dineArea,
+.nearLink,
+.calLine,
+.monthSwitch,
+.prefHeading,
+.moneyLine,
+.moneyLine label,
+.dineCover,
+.modeRow,
+.mapFooter {
+  display: flex;
+  align-items: center;
+}
+.planWeather,
+.dineArea {
+  font-size: 13px;
+  color: #3d6557;
+  gap: 8px;
+  margin: 0 -5px 5px;
+}
+.planWeather .mi,
+.dineArea .mi,
+.nearLink .mi {
+  font-size: 18px;
+  color: var(--green);
+}
+.planWeather span {
+  gap: 5px;
+  justify-content: flex-end;
+  text-align: right;
+  flex: 1;
+  line-height: 1.5;
+}
+.pickCity {
+  padding: 0 2px;
+  min-width: 0;
+  max-width: 48%;
+  gap: 2px;
+  font-size: 14px;
+  color: #205c45;
+  min-height: 42px;
+}
+.pickCity b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.turnPage,
+.backNow,
+.monthSwitch {
+  min-height: 42px;
+  padding: 0;
+  font-size: 14px;
+  color: var(--green);
+  min-width: 40px;
+}
+.turnPage {
+  display: grid;
+  place-items: center;
+}
+.mealCal {
+  background: #ffffffbc;
+  border-radius: 21px;
+  padding: 4px 9px 10px;
+  box-shadow: 0 3px 15px #20473705;
+}
+.calLine {
+  gap: 1px;
+}
+.calLine span {
+  flex: 1;
+}
+.monthSwitch {
+  font-weight: 700;
+  color: var(--ink);
+  padding-left: 7px;
+  font-size: 16px;
+}
+.calDays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 3px;
+}
+.calDays button {
+  padding: 7px 0;
+  position: relative;
+  display: flex;
+  gap: 4px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 16px;
+  line-height: 1.4;
+  font-size: 16px;
+  min-height: 56px;
+}
+.calDays small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.calDays .now,
+.calDays .now small {
+  color: var(--green);
+}
+.calDays .other {
+  color: #91a199;
+}
+.calDays .now {
+  background: var(--soft);
+}
+.calDays .selected,
+.calDays .selected small {
+  background: #0e7655;
+  color: white;
+}
+.calDays.expanded button {
+  min-height: 41px;
+  font-size: 15px;
+  border-radius: 14px;
+}
+.calDays .tracked:after {
+  content: '';
+  background: currentColor;
+  position: absolute;
+  bottom: 3px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+}
+.calDays.expanded {
+  animation: calOpen 0.22s ease-out;
+}
+@keyframes calOpen {
+  0% {
+    transform: translateY(-5px);
+    opacity: 0.25;
+  }
+}
+.menuList .dailyRow {
+  gap: 15px;
+  padding: 11px 0;
+  min-height: 69px;
+}
+.menuList .mealSlot {
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--green);
+  padding-right: 14px;
+  border-right: 1px solid var(--line);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.menuList .mealSlot small {
+  font-size: 12px;
+}
+.menuList .grow b,
+.dineVenue b,
+.dailyRow .grow {
+  overflow-wrap: anywhere;
+}
+.nearLink {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  min-height: 53px;
+  gap: 5px;
+  color: var(--green);
+  font-size: 14px;
+  padding: 0;
+}
+.nearLink span {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--muted);
+}
+.dineChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dineChips button {
+  flex: 0 0 auto;
+  background: #f4f7f5;
+  border-radius: 14px;
+  padding: 0 15px;
+  min-height: 43px;
+  font-size: 14px;
+}
+.dineChips button[aria-pressed='true'] {
+  background: #dff5e8;
+  box-shadow: inset 0 0 0 1px #8bc8aa;
+  color: #056546;
+  font-weight: 700;
+}
+.prefHeading,
+.moneyLine,
+.dineCover,
+.mapFooter {
+  justify-content: space-between;
+  gap: 6px;
+  margin: 13px 0;
+}
+.prefHeading h3 {
+  margin: 0;
+}
+.modeBox {
+  padding: 0 15px;
+  border-radius: 20px;
+  background: white;
+  border: 1px solid var(--line);
+}
+.modeRow {
+  display: block;
+}
+.modeRow + .modeRow {
+  border-top: 1px solid var(--line);
+}
+.modeRow .modeToggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 57px;
+  padding: 0;
+  width: 100%;
+  font-size: 15px;
+}
+.modeToggle .mi {
+  font-size: 20px;
+  color: #388162;
+}
+.modeToggle span {
+  margin-left: auto;
+  color: var(--green);
+}
+.modeRow .dineChips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 0 0 13px;
+}
+.modeRow .dineChips button {
+  padding: 2px;
+}
+#sheet[data-view='mealPrefs'] h3 {
+  font-size: 17px;
+}
+#sheet[data-view='mealPrefs'] .moneyLine {
+  margin: 8px 0;
+}
+.moneyLine {
+  font-size: 15px;
+}
+.moneyLine label {
+  gap: 8px;
+  margin: 0;
+}
+.moneyLine label input {
+  width: 85px;
+  text-align: center;
+  margin: 0;
+  font-weight: 700;
+  font-size: 18px;
+}
+.dineCover,
+.dineVenue {
+  border-radius: 21px;
+  padding: 17px;
+  background: linear-gradient(118deg, #e7f8ed, #f4f7e9);
+  font-size: 14px;
+}
+.dineCover img {
+  width: 28%;
+  max-height: 106px;
+  object-fit: contain;
+}
+.dineCover small,
+.dineVenue small,
+[data-view='guideMeal'] .sheet-content > small,
+[data-view='nearDining'] small {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.dineCover h2 {
+  font-size: 24px;
+  margin: 7px 0 1px;
+}
+.dineVenue {
+  margin: 15px 0;
+}
+.dineVenue b {
+  display: block;
+  font-size: 17px;
+  margin: 5px 0;
+}
+.dineVenue b + br {
+  display: none;
+}
+.dineArea {
+  margin: 0 0 8px;
+  gap: 3px;
+}
+.dineArea b {
+  flex: 1;
+  font-size: 15px;
+}
+.dineActions {
+  margin: 14px 0;
+  gap: 9px;
+}
+.dailyActions.dineActions .secondary {
+  font-size: 14px;
+  background: #ebf7ef;
+  color: var(--green);
+  box-shadow: none;
+  gap: 4px;
+  min-height: 46px;
+}
+.dineActions .mi {
+  font-size: 19px;
+}
+.moneyTag {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--green);
+  margin-top: 3px;
+}
+.moneyTag.over {
+  color: #ad572a;
+}
+.mapFooter {
+  flex-wrap: wrap;
+}
+.mapFooter button.link {
+  font-size: 12px;
+}
+#sheet[data-view='nearDining'] h3,
+#sheet[data-view='guideMeal'] h3 {
+  font-size: 18px;
+  margin: 21px 0 9px;
+}
+#sheet[data-view='nearDining'] .dailyRow {
+  padding: 15px 0;
+}
+@media (max-width: 365px) {
+  .menuList .dailyRow {
+    gap: 10px;
+  }
+  .menuList .mealSlot {
+    padding-right: 10px;
+  }
+  .planWeather {
+    gap: 0;
+  }
+  .planWeather span {
+    font-size: 12px;
+  }
+  .mealCal {
+    padding-inline: 5px;
+  }
+  .calDays {
+    gap: 1px;
+  }
+  .dineChips button {
+    padding: 0 9px;
+  }
+  .modeRow button {
+    padding: 0;
+  }
+  .dailyActions.dineActions .secondary {
+    font-size: 13px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .calDays.expanded {
+    animation: none;
+  }
+}

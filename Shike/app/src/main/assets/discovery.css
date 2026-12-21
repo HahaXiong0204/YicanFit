@@ -1,0 +1,212 @@
+.discover-tools {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: white;
+  border-radius: 19px;
+  padding: 4px 2px;
+  margin-top: 10px;
+}
+.discover-tool {
+  min-height: 69px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 590;
+  min-width: 0;
+  padding: 5px 0;
+}
+.discover-tool .mi {
+  font-size: 23px;
+  color: var(--green);
+}
+.discover-lead .sf-classCover.feature {
+  width: 100%;
+  min-height: 145px;
+  aspect-ratio: 2.3;
+  align-items: flex-end;
+}
+.discover-lead .sf-classCover.feature strong {
+  font-size: clamp(18px, 5.4vw, 24px);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.discover-lead .sf-classCover.feature > i {
+  flex: none;
+}
+.discover-lead .sf-classCover:after {
+  background: linear-gradient(10deg, rgba(10, 22, 34, 0.92), rgba(10, 22, 34, 0.25) 60%, transparent);
+}
+.discover-lead .sf-classCover small:first-child {
+  background: #14212ec9;
+}
+.discover-rows .sf-row:not(:last-child) {
+  border-bottom: 1px solid var(--line);
+}
+.discover-rows .sf-row + .sf-row {
+  border-top: 0;
+}
+.discover-rows .sf-row {
+  padding-block: 13px;
+}
+.scenes {
+  margin: 12px 0;
+}
+.scenes .sf-pill {
+  min-height: 40px;
+  padding: 7px 14px;
+}
+.movement-photo {
+  display: block;
+  flex: none;
+  width: 60px;
+  aspect-ratio: 240/208;
+  background: #e9eff0 url(poses.webp) no-repeat;
+  border-radius: 11px;
+}
+.atlas-count {
+  display: block;
+  margin-bottom: 10px;
+}
+.atlas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.motion-card {
+  position: relative;
+  min-width: 0;
+  border-radius: 18px;
+  background: white;
+  overflow: hidden;
+}
+.motion-card-main {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  text-align: left;
+  justify-content: start;
+  gap: 0;
+}
+.motion-card-main .movement-photo {
+  display: block;
+  width: 100%;
+  border-radius: 0;
+}
+.motion-card-main > span:last-child {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
+  padding: 11px 12px 13px;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.motion-card-main small {
+  font-weight: 450;
+  font-size: 12px;
+}
+.motion-card .sf-icon.motion-add {
+  position: absolute;
+  right: 6px;
+  top: 6px;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--green);
+  box-shadow: 0 3px 12px #0c382512;
+}
+.course-order {
+  border-radius: 18px;
+  background: #fff;
+  padding: 0 15px;
+  margin: 10px 0 8px;
+}
+.course-order summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 15px 0;
+  color: var(--green);
+}
+.course-order ol {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 12px;
+}
+.course-order li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  border-top: 1px solid var(--line);
+  padding: 9px 0;
+  gap: 8px;
+}
+.class-moves .sf-row {
+  padding-block: 10px;
+}
+.class-moves .movement-photo {
+  width: 53px;
+}
+@media (min-width: 510px) {
+  .atlas-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 350px) {
+  .discover-lead .sf-classCover.feature {
+    min-height: 156px;
+  }
+  .motion-card-main > span:last-child {
+    font-size: 13px;
+  }
+  .motion-card .sf-icon.motion-add {
+    right: 2px;
+    top: 2px;
+  }
+}
+.sf-search input:not([type='checkbox']) {
+  background: transparent !important;
+}
+.motion-card-main {
+  padding: 0;
+}
+.sf-art:is(.photo12, .photo13, .photo14, .photo15, .photo16, .photo17) > span {
+  background-image: url(training-life.png);
+  background-size: 202% 303%;
+}
+.sf-art.photo13 > span {
+  background-position: 99.4% 0.55%;
+  left: 76%;
+  transform: translate(-76%, -50%);
+}
+.sf-art.photo14 > span {
+  background-position: 0.6% 50%;
+}
+.sf-art.photo15 > span {
+  background-position: 99.4% 50%;
+}
+.sf-art.photo16 > span {
+  background-position: 0.6% 99.45%;
+  transform: translate(-50%, -50%) scaleX(-1);
+  left: 50%;
+}
+.sf-art.photo17 > span {
+  background-position: 99.4% 99.45%;
+}
+.sf-banner .sf-art:is(.photo12, .photo13, .photo14, .photo15, .photo16, .photo17)::after,
+.sf-hero > .sf-art:is(.photo12, .photo13, .photo14, .photo15, .photo16, .photo17)::after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #12242e72, transparent 80%);
+}

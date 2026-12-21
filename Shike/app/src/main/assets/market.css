@@ -1,0 +1,821 @@
+.dishAtlas,
+.shopPicture {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  flex: none;
+  width: 78px;
+  height: 78px;
+  border-radius: 16px;
+  background: #edf2eb;
+  isolation: isolate;
+}
+.dishAtlas:before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background-image: url(dish-atlas.png);
+  background-repeat: no-repeat;
+  background-position: var(--x) var(--y);
+  background-size: 416% auto;
+}
+.dishAtlas.fresh:before {
+  background-image: url(dish-fresh.png);
+}
+.dishAtlas.ready:before {
+  background-image: url(dish-ready.png);
+}
+.dishAtlas.t0 {
+  --x: 1.94%;
+  --y: 1.94%;
+}
+.dishAtlas.t1 {
+  --x: 33.98%;
+  --y: 1.94%;
+}
+.dishAtlas.t2 {
+  --x: 66.02%;
+  --y: 1.94%;
+}
+.dishAtlas.t3 {
+  --x: 98.06%;
+  --y: 1.94%;
+}
+.dishAtlas.t4 {
+  --x: 1.94%;
+  --y: 33.98%;
+}
+.dishAtlas.t5 {
+  --x: 33.98%;
+  --y: 33.98%;
+}
+.dishAtlas.t6 {
+  --x: 66.02%;
+  --y: 33.98%;
+}
+.dishAtlas.t7 {
+  --x: 98.06%;
+  --y: 33.98%;
+}
+.dishAtlas.t8 {
+  --x: 1.94%;
+  --y: 66.02%;
+}
+.dishAtlas.t9 {
+  --x: 33.98%;
+  --y: 66.02%;
+}
+.dishAtlas.t10 {
+  --x: 66.02%;
+  --y: 66.02%;
+}
+.dishAtlas.t11 {
+  --x: 98.06%;
+  --y: 66.02%;
+}
+.dishAtlas.t12 {
+  --x: 1.94%;
+  --y: 98.06%;
+}
+.dishAtlas.t13 {
+  --x: 33.98%;
+  --y: 98.06%;
+}
+.dishAtlas.t14 {
+  --x: 66.02%;
+  --y: 98.06%;
+}
+.dishAtlas.t15 {
+  --x: 98.06%;
+  --y: 98.06%;
+}
+#sheet .dishAtlas > small {
+  position: absolute !important;
+  bottom: 4px;
+  right: 5px;
+  padding: 1px 5px;
+  font-size: 10px;
+  background: #132f2d9c;
+  color: white;
+  border-radius: 6px;
+  line-height: 1.4;
+}
+.shopPicture .dishAtlas,
+.shopPicture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.shopPicture img {
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.dineCover > .dishAtlas {
+  width: 94px;
+  height: 94px;
+}
+body[data-view='today'] .dayTop {
+  margin: 0;
+}
+body[data-view='today'] .planWeather {
+  margin-top: -4px;
+  margin-bottom: 10px;
+}
+body[data-view='today'] .planWeather .mi {
+  font-size: 19px;
+}
+#sheet:is(
+  [data-view='nearDining'],
+  [data-view='mealSwap'],
+  [data-view='dineVenue'],
+  [data-view='compareMeals']
+) {
+  background: linear-gradient(#e7f9ec, #f6f9f6 220px);
+}
+#sheet:is(
+    [data-view='nearDining'],
+    [data-view='mealSwap'],
+    [data-view='dineVenue'],
+    [data-view='compareMeals']
+  )
+  .flow-scroll {
+  padding-top: 0;
+  padding-bottom: 25px;
+}
+#sheet:is(
+    [data-view='nearDining'],
+    [data-view='mealSwap'],
+    [data-view='dineVenue'],
+    [data-view='compareMeals']
+  )
+  .flow-head {
+  padding-bottom: 4px;
+}
+.menuFind,
+.locHead,
+.placeTitle,
+.shopFooter,
+.shopOps,
+.shopMain,
+.vSpecs,
+.starScore,
+.goShop,
+.marketOptions,
+.smartPick,
+.compareOpen,
+.priceMeta,
+.shopIdentity,
+.plateHero,
+.quoteHeader,
+.priceInput,
+.saveQuote,
+.orderLine,
+.orderFields > div,
+.orderFields label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.locHead,
+.shopOps,
+.marketOptions,
+.priceMeta,
+.quoteHeader,
+.orderLine,
+.shopIdentity {
+  justify-content: space-between;
+}
+.locHead {
+  margin-bottom: 6px;
+}
+.placeTitle,
+.budgetBtn,
+.goShop {
+  padding: 0;
+  color: var(--green);
+  font-weight: 650;
+  min-height: 42px;
+  font-size: 14px;
+}
+.placeTitle {
+  gap: 4px;
+  min-width: 0;
+}
+.placeTitle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 53vw;
+}
+.placeTitle .mi,
+.budgetBtn .mi,
+.goShop .mi {
+  font-size: 18px;
+}
+.mealTabs .dineChips {
+  display: flex;
+  gap: 0;
+  background: #ecf2ed;
+  padding: 4px;
+  border-radius: 16px;
+}
+.mealTabs .dineChips button {
+  flex: 1;
+  padding: 0;
+  min-height: 38px;
+  background: transparent;
+  color: #547064;
+  border-radius: 13px;
+}
+.mealTabs .dineChips button[aria-pressed='true'] {
+  background: white;
+  color: #087751;
+  box-shadow: 0 2px 8px #10362412;
+}
+#sheet[data-view='nearDining'] .prefHeading {
+  margin: 9px 0;
+}
+.hScroll {
+  overflow-x: auto;
+  max-width: 100%;
+  scrollbar-width: none;
+}
+.hScroll::-webkit-scrollbar {
+  display: none;
+}
+.hScroll .dineChips {
+  flex-wrap: nowrap;
+}
+.hScroll .dineChips button {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: #ffffffde;
+}
+.menuFind {
+  background: white;
+  padding: 0 13px;
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px #e1ebe4 inset;
+  color: #62766a;
+}
+#sheet .menuFind input {
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0;
+  box-shadow: none;
+  background: none;
+  min-width: 0;
+  flex: 1;
+  font-size: 15px;
+  min-height: 46px;
+  outline: 0;
+}
+.menuFind:focus-within {
+  box-shadow: inset 0 0 0 1.6px #1a8d60;
+}
+.marketFilters .dineChips {
+  justify-content: space-between;
+  gap: 0;
+}
+.marketFilters .dineChips button {
+  background: none;
+  box-shadow: none;
+  min-height: 46px;
+  padding: 0 6px;
+  font-size: 14px;
+  color: #5c7368;
+  position: relative;
+}
+.marketFilters .dineChips button[aria-pressed='true'] {
+  color: #0d7650;
+  background: transparent;
+  box-shadow: none;
+}
+.marketFilters .dineChips button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: 6px;
+  width: 17px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 3px;
+  border-radius: 99px;
+  background: #2ca370;
+}
+.smartPick,
+.shopCard,
+.compareItem,
+.compareIntro,
+.plateHero,
+.orderFields,
+.recipeTile {
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 4px 18px #152d2306;
+  animation: shopIn 0.17s ease-out;
+}
+@keyframes shopIn {
+  from {
+    opacity: 0.3;
+    transform: translateY(5px);
+  }
+}
+.shopCard,
+.compareItem,
+.compareIntro {
+  padding: 14px 14px 4px;
+  margin-bottom: 13px;
+}
+.shopMain,
+.compareOpen {
+  border: 0;
+  padding: 0;
+  text-align: left;
+  width: 100%;
+  gap: 13px;
+}
+.shopMain .grow,
+.compareOpen .grow,
+.smartPick .grow,
+.shopIdentity .grow,
+.plateHero > div {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.shopMain .grow > b,
+.smartPick b,
+.shopIdentity b,
+.plateHero b,
+.compareOpen b {
+  font-size: 16px;
+  display: block;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.shopMain .grow > b {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.shopPicture {
+  width: 87px;
+  height: 87px;
+}
+.vSpecs {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 6px;
+  gap: 8px;
+  flex-wrap: wrap;
+  line-height: 1.35;
+}
+#sheet .vSpecs small,
+.shopIdentity small,
+.plateHero small,
+.smartPick small,
+.compareOpen small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.vSpecs strong {
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 650;
+}
+.vSpecs strong + small {
+  margin-left: auto;
+}
+.starScore {
+  font-weight: 700;
+  gap: 2px;
+  color: #b76313;
+  font-size: 14px;
+}
+.starScore .mi {
+  font-size: 17px;
+  color: #ef9d22;
+}
+.starScore small {
+  font-weight: 400;
+  margin-left: 2px;
+}
+.shopOps {
+  margin-top: 12px;
+  border-top: 1px solid #ecf0ec;
+  padding-top: 3px;
+}
+.shopOps .link,
+.shopOps .goShop {
+  font-size: 14px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0 7px;
+}
+.goShop {
+  gap: 4px;
+  background: #e6f7ed;
+  border-radius: 13px;
+  justify-content: center;
+  min-width: 74px;
+  padding: 0 10px;
+  flex-shrink: 0;
+}
+.mapFootnote,
+.marketCaption,
+.emptyShop,
+.noDish {
+  color: #51665e;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 12px 0;
+}
+.marketCaption {
+  text-align: left;
+  margin: 5px 0 11px;
+}
+.marketOptions {
+  padding: 0 3px;
+}
+.marketOptions button.link {
+  font-size: 13px;
+}
+.emptyShop {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 28px auto;
+}
+.emptyShop b {
+  color: var(--ink);
+  font-size: 17px;
+}
+.emptyShop .dishAtlas {
+  width: 106px;
+  height: 106px;
+  border-radius: 50%;
+  margin-bottom: 6px;
+}
+.shopFooter > * {
+  flex: 1;
+  padding: 0 7px;
+  margin: 0;
+  min-width: 0;
+}
+.shopFooter .mi,
+.saveQuote .mi {
+  font-size: 20px;
+  vertical-align: middle;
+}
+.smartPick {
+  background: #e1f3e7;
+  padding: 11px;
+  margin-bottom: 12px;
+}
+.smartPick .dishAtlas {
+  width: 64px;
+  height: 64px;
+}
+.shopIdentity {
+  padding: 14px 0 17px;
+}
+.shopIdentity b {
+  font-size: 19px;
+}
+.shopIdentity .goShop {
+  align-self: center;
+}
+.plateHero {
+  padding: 12px;
+  gap: 16px;
+}
+.plateHero .dishAtlas {
+  width: 40%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 16px;
+}
+.plateHero b {
+  font-size: 18px;
+  margin: 3px 0;
+}
+.plateHero > div > span {
+  display: block;
+  color: #425f52;
+  font-size: 14px;
+}
+.plateHero .link {
+  min-height: 39px;
+  padding: 3px 0;
+}
+.foodFacts {
+  margin: 3px 3px 12px;
+  border-bottom: 1px solid #e3ebe6;
+  padding: 0;
+}
+.foodFacts summary {
+  font-size: 14px;
+  color: var(--green);
+  padding: 14px 0;
+  font-weight: 550;
+}
+.quoteHeader {
+  margin: 16px 0 12px;
+  font-size: 16px;
+}
+.quoteHeader span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.priceChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.priceChoices button {
+  background: white;
+  border-radius: 14px;
+  min-height: 44px;
+  font-weight: 650;
+  font-size: 16px;
+  box-shadow: inset 0 0 0 1px #dfeae4;
+}
+.priceChoices button[aria-pressed='true'] {
+  background: #dcf6e7;
+  box-shadow: inset 0 0 0 1.6px #0c855d;
+  color: #076b48;
+}
+.priceInput {
+  background: white;
+  padding: 0 14px;
+  border-radius: 15px;
+  margin: 10px 0 15px;
+  border: 1px solid #dfeae4;
+}
+#sheet .priceInput input,
+#sheet .orderFields label input {
+  font-size: 17px;
+  min-height: 47px;
+  margin: 0;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  outline: 0;
+  box-shadow: none;
+}
+.priceInput span {
+  font-size: 13px;
+  color: var(--green);
+}
+.saveQuote button {
+  flex: 1;
+  padding: 0 5px;
+  font-size: 15px;
+  margin: 0;
+}
+.saveQuote .primary {
+  background: #def3e7;
+  color: #086544;
+}
+.saveQuote .secondary {
+  background: white;
+  box-shadow: inset 0 0 0 1px #c3ddd1;
+  color: var(--green);
+}
+.compareIntro {
+  padding: 18px;
+  margin-top: 10px;
+  color: #e6fff2;
+  background: #116e50;
+}
+.compareIntro h2 {
+  color: white;
+  font-size: 25px;
+  margin: 7px 0;
+}
+.compareIntro span,
+.compareIntro small {
+  font-size: 13px;
+  color: inherit;
+}
+.compareOpen small {
+  display: block;
+  margin-top: 4px;
+}
+.priceMeta b {
+  font-size: 20px;
+  color: var(--green);
+}
+.priceMeta .over {
+  color: #b35d1c;
+}
+.priceMeta span {
+  margin-right: auto;
+  font-size: 13px;
+  color: #65746a;
+}
+.menuTools .menuFind {
+  margin: 12px 0;
+}
+#dishGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 11px;
+}
+.noDish {
+  grid-column: span 2;
+}
+.recipeTile {
+  text-align: left;
+  overflow: hidden;
+  padding: 0;
+  min-width: 0;
+  border-radius: 16px;
+}
+.recipeTile > .dishAtlas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.48;
+  border-radius: 0;
+}
+.recipeTile > span + span {
+  display: block;
+  padding: 10px 10px 12px;
+}
+.recipeTile b {
+  display: block;
+  font-size: 15px;
+  line-height: 1.45;
+}
+#sheet .recipeTile small {
+  display: block;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+  margin-top: 4px;
+}
+.orderFields {
+  background: #edfaf1;
+  padding: 12px 13px 14px;
+  margin: 0 0 14px;
+}
+.orderFields > div {
+  margin-top: 9px;
+}
+.orderFields > div > input,
+.orderFields label {
+  margin: 0;
+  min-width: 0;
+  flex: 1.5;
+  background: white;
+  border-radius: 12px;
+  padding: 0 10px;
+  min-height: 46px;
+  font-size: 14px;
+}
+.orderFields label {
+  flex: 1;
+  color: var(--green);
+  gap: 4px;
+}
+.orderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+}
+.orderHeader .link {
+  padding: 3px 0;
+  font-size: 13px;
+  min-height: 34px;
+}
+.shopIdentity .shopPicture {
+  width: 64px;
+  height: 64px;
+}
+.orderLine {
+  margin: 8px 0;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.orderLine span {
+  flex: none;
+}
+@media (max-width: 365px) {
+  .shopPicture {
+    width: 74px;
+    height: 74px;
+  }
+  .shopCard {
+    padding: 11px 10px 3px;
+  }
+  .vSpecs {
+    gap: 4px;
+  }
+  .recipeTile > span + span {
+    padding: 8px;
+  }
+  .shopMain {
+    gap: 9px;
+  }
+  .dineCover > .dishAtlas {
+    width: 75px;
+    height: 75px;
+  }
+  .saveQuote button {
+    font-size: 14px;
+  }
+  .shopFooter button {
+    font-size: 14px;
+  }
+  .shopOps .goShop {
+    min-width: 60px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shopCard,
+  .compareItem,
+  .recipeTile,
+  .smartPick,
+  .compareIntro,
+  .plateHero,
+  .orderFields {
+    animation: none;
+  }
+}
+.dineCover .recipe-pin,
+.menu-share {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 0;
+  min-height: 42px;
+  background: transparent;
+  font-size: 13px;
+  color: #09654d;
+}
+.dineCover .recipe-pin .mi,
+.menu-share .mi {
+  font-size: 18px;
+}
+.dineCover .recipe-pin[aria-pressed='true'] {
+  color: #993622;
+}
+#sheet .dineCover {
+  align-items: center;
+}
+.menu-modes .dineChips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  border-radius: 17px;
+  background: #e7ecee;
+}
+.menu-modes .dineChips > button {
+  padding: 6px 0;
+  background: none;
+  min-height: 39px;
+  font-size: 14px;
+  border: 0;
+  box-shadow: none;
+  border-radius: 12px;
+}
+.menu-modes .dineChips > button[aria-pressed='true'] {
+  color: #05654e;
+  font-weight: 700;
+  background: white;
+  box-shadow: 0 2px 6px #2236320d;
+}
+.pick-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  gap: 12px;
+  color: #106d54;
+  background: #ebf6f1;
+  padding: 2px 10px;
+  margin: 10px 0 2px;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.pick-filters .link {
+  flex-shrink: 0;
+  font-size: 13px;
+  min-height: 44px;
+}

@@ -1,0 +1,116 @@
+.motion-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.sf-detail-head:has(.motion-tools) {
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+}
+.motion-pin {
+  border-radius: 16px;
+  min-width: 46px;
+  min-height: 44px;
+  color: var(--green);
+  background: none;
+  font-size: 14px;
+  font-weight: 650;
+  padding: 0 5px;
+}
+.motion-pin:active {
+  background: var(--soft);
+}
+.motion-preview {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0 var(--gutter);
+  background: #122d37;
+  color: white;
+  font-size: 15px;
+}
+.motion-preview .link {
+  color: #67fbc5;
+  min-height: 44px;
+}
+.motion-count {
+  margin: 14px 0;
+  padding: 22px;
+  border-radius: var(--sf-radius);
+  background: linear-gradient(115deg, #132638, #1e3b41);
+  color: white;
+}
+.motion-count small,
+.motion-count div span {
+  color: #d9e7e9;
+  font-size: 14px;
+}
+.motion-count b {
+  font: 700 37px/1.45 var(--sf-num);
+  letter-spacing: -0.04em;
+}
+.motion-count .sf-meter {
+  margin-block: 10px 14px;
+  background: #456369;
+}
+.motion-count .sf-meter i {
+  background: var(--sf-mint);
+}
+.motion-count p {
+  font-size: 14px;
+  line-height: 1.65;
+  margin: 0;
+  color: #f2f9f7;
+}
+.motion-help {
+  display: flex;
+  gap: 8px;
+  padding: 18px 4px 0;
+  color: var(--muted);
+  align-items: flex-start;
+}
+.motion-help .mi {
+  font-size: 18px;
+  margin-top: 2px;
+}
+.motion-help p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.motion-nudge {
+  display: flex;
+  align-items: center;
+  background: #e3f7ee;
+  border-radius: 18px;
+  margin: 14px 0;
+  padding-right: 4px;
+}
+.motion-nudge .sf-row {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  padding: 12px 1px 12px 12px;
+  gap: 9px;
+}
+.motion-nudge .sf-row b {
+  font-size: 14px;
+}
+.motion-nudge .sf-bubble {
+  background: #fff;
+}
+.motion-nudge > button:last-child {
+  background: none;
+  color: var(--green);
+  flex: none;
+}
+@media (max-width: 365px) {
+  .motion-nudge .sf-bubble {
+    display: none;
+  }
+  .sf-detail-head:has(.motion-tools) strong {
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,205 @@
+.guide-intro,
+.guide-banner,
+.guide-total,
+.guide-home,
+.goal-choice,
+.guide-meal {
+  border-radius: 19px;
+}
+.guide-intro {
+  position: relative;
+  padding: 17px 18px;
+  background: #e4edcf;
+  margin: 14px 0;
+}
+.guide-intro > div {
+  width: 72%;
+  position: relative;
+}
+.guide-intro img {
+  position: absolute;
+  right: 8px;
+  top: 10px;
+  width: 24%;
+  height: 90px;
+  object-fit: contain;
+}
+.guide-intro b,
+.guide-home b,
+.goal-choice b {
+  display: block;
+  font-size: 17px;
+}
+.guide-intro p {
+  font-size: 13px;
+  line-height: 1.55;
+  margin: 5px 0 9px;
+}
+.guide-intro .primary {
+  min-height: 36px;
+  padding: 7px 13px;
+  font-size: 13px;
+}
+.guide-intro .primary .mi {
+  font-size: 17px;
+}
+.guide-home {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  background: #e6edd6;
+  padding: 15px;
+  margin: 12px 0;
+}
+.guide-home small,
+.goal-choice small,
+.guide-total small {
+  display: block;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--muted);
+  margin: 4px 0;
+}
+.guide-banner {
+  background: var(--green);
+  padding: 16px 18px;
+  color: white;
+}
+.guide-banner span,
+.guide-banner p {
+  font-size: 13px;
+  color: #edf2dc;
+}
+.guide-banner h2 {
+  font-size: 25px;
+  margin: 7px 0;
+}
+.guide-banner p {
+  margin: 0;
+}
+.banner-link {
+  padding: 6px 10px;
+  color: white;
+  border: 1px solid #a9c1a6;
+  border-radius: 12px;
+  font-size: 13px;
+}
+.guide-week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 14px 0;
+}
+.guide-week button {
+  padding: 7px 1px;
+  color: var(--muted);
+  border-radius: 12px;
+}
+.guide-week .active {
+  background: #dfebbe;
+  color: var(--ink);
+}
+.guide-week small,
+.guide-week b {
+  display: block;
+}
+.guide-week small {
+  font-size: 11px;
+}
+.guide-week b {
+  margin-top: 3px;
+  font-size: 17px;
+}
+.guide-menu,
+.goal-choices {
+  display: grid;
+  gap: 8px;
+}
+.guide-meal {
+  padding: 9px 13px;
+  background: var(--white);
+  border: 1px solid var(--line);
+}
+.guide-meal .split {
+  min-height: 30px;
+}
+.guide-recipe {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  width: 100%;
+  padding: 4px 0 6px;
+  text-align: left;
+}
+.guide-recipe img {
+  width: 47px;
+  height: 47px;
+}
+.guide-recipe .grow small {
+  font-size: 12px;
+}
+.goal-choice {
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 14px;
+  text-align: left;
+}
+.goal-choice.chosen {
+  border: 2px solid var(--green);
+  background: #edf4de;
+  padding: 13px;
+}
+.guide-total {
+  padding: 16px;
+  background: #e8efdb;
+}
+.guide-total b,
+.guide-total span {
+  display: block;
+}
+.guide-total b {
+  font-size: 24px;
+  margin: 4px 0;
+}
+.guide-total span {
+  font-size: 13px;
+}
+.guide-times {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 10px;
+}
+.guide-times label {
+  min-width: 0;
+}
+.guide-error {
+  color: #984421;
+  font-size: 14px;
+}
+.guide-grams {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 8px;
+}
+.guide-grams input {
+  width: 79px;
+}
+.guide-steps {
+  padding-left: 23px;
+  line-height: 1.6;
+}
+.guide-steps li {
+  padding: 3px 0;
+}
+.guide-more {
+  margin: 18px 0;
+}
+.guide-more summary {
+  padding: 13px 2px;
+  font-weight: 600;
+  cursor: pointer;
+}
