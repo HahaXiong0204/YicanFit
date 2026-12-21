@@ -1,0 +1,20 @@
+# Keep all source and app assets byte-for-byte identical to the tested Android tree.
+* -text
+*.md text eol=lf
+*.mjs text eol=lf
+*.ps1 text eol=lf
+*.csv text eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+*.tflite binary
+*.onnx binary
+*.aar binary
+*.jar binary
+*.so binary
+*.mp4 binary
+*.glb binary
+*.ttf binary
+*.png binary
+*.webp binary
+*.jpg binary
+*.gif binary

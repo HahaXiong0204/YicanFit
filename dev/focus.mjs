@@ -1,0 +1,61 @@
+export default async function focus({size,run,call,delay,check,errs}){
+ await run(`window.sel=s=>document.querySelector(s);
+ window.fill=(id,v)=>{const el=$(id);el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))};
+ window.goSel=s=>sel(s).click();window.primary=()=>goSel(".flow-footer .sf-cta");
+ jumpTo('height')`);
+ await check(`$('guideHeight')&&!$('guideAge')&&!sel('.sf-choice-list')`,'onboarding shows just height');
+ await run(`fill('guideHeight','264');primary()`);
+ await check(`$('planWeightError').textContent&&profileField==='height'`,'invalid height stays on ruler');
+ await run(`fill('guideHeight','173');primary();fill('guideAge','18');primary()`);
+ await check(`$('planWeightError').textContent&&profileField==='age'`,'adult profile range');
+ await run(`fill('guideAge','30');chooseCare();selectCare('nursing');primary();fill('guideWeightNumber','66');primary()`);
+ await check(`drawer==='guideSummary'&&$('sheet').textContent.includes('记录模式')&&!guideDraft.targetWeight`,'care mode skips automatic targets');
+ await run(`jumpTo("height");fill('guideHeight','167');primary();fill('guideAge','27');primary();fill('guideWeightNumber','75');measureUnit('jin')`);
+ await check(`$('guideWeightNumber').value==='150.0'&&$('guideWeightReference').innerText.includes('26.9')`,'unit switch preserves BMI');
+ await run(`measureUnit('kg');goSel(".sf-meter-tabs button:nth-child(1)");goSel(".sf-meter-tabs button:nth-child(3)")`);
+ await check(`$('guideWeightNumber').value==='75.0'`,'back edit retains data');
+ const at=await run(`(()=>{const a=$('guideRuler').getBoundingClientRect();return [a.x+a.width/2,a.y+20]})()`);
+ const pointer=(type,x,buttons)=>call('Input.dispatchMouseEvent',{type,x:at[0]+x,y:at[1],button:'left',buttons,clickCount:1});
+ await pointer('mousePressed',0,1);await pointer('mouseMoved',-72,1);await pointer('mouseReleased',-72,0);await delay(250);
+ await check(`guideDraft.weight===76&&$('guideWeightNumber').value==='76.0'`,'one tick drag equals 1 kg');
+ await run(`$('guideRuler').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}));primary();primary();applyCycle()`);
+ await check(`state.guide.weight===75.9&&state.guide.age===27&&state.guide.height===167`,'keyboard fine adjustment then apply');
+ await run(`state.body[0].waist=86;openBodyLog();fill('guideWeightNumber','75.5');primary()`);
+ await check(`state.body[0].kg===75.5&&state.body[0].waist===86&&state.body.length===1`,'quick weigh-in preserves measurements');
+ await run(`openSportLog();whichExercise();fill('ex-search','羽毛');goSel('#ex-picker .sf-row');selectMinutes(20);primary()`);
+ await check(`state.exercise.at(-1).name==='羽毛球'&&state.exercise.at(-1).minutes===20`,'search then quick-log exercise');
+ await run(`demoReset();guideSetup();equipmentStep();goSel('.sf-toexpand summary');goSel('.sf-choice-list label:nth-child(2)');applyGuideEquipment()`);
+ await check(`guideDraft.gym==='gym'&&drawer==='sf-cycle'`,'collapsed equipment picker updates proposal');
+ await run(`demoReset();jumpTo('set');state.workoutVoice=false`);
+ await delay(440);
+ await check(`currentLift().i===0&&currentLift().j===0&&$('pose')?.videoWidth===660&&$('pose').currentTime>0&&sel('.sf-liftpage').querySelectorAll('input').length===2`,'single active set plays a leg press clip');
+ await run(`showGymTip('machine0');slowClip()`);
+ await delay(350);
+ await check(`$('pose').playbackRate===.5&&$('pose').currentTime>0`,'slow motion');
+ await run(`seekClip(500)`);await delay(250);
+ await check(`$('pose').paused&&Math.abs($('pose').currentTime/$('pose').duration-.5)<.01`,'scrub for form');
+ await run(`dismissSheet();changeRep('kg',10);changeRep('reps',3);primary()`);
+ await check(`$('liftRest')&&completedSets(indoorLive).length===1&&currentLift().j===1&&currentLift().r.kg===10&&currentLift().r.reps===11`,'start rest and carry last weight forward');
+ await run(`extendLiftRest();togglePause();window.pauseAt=liveElapsed()`);
+ await delay(180);await check(`pauseAt===liveElapsed()&&indoorLive.restTo>70`,'pause freezes rest');
+ await run(`togglePause();undoLastLift()`);
+ await check(`currentLift().j===0&&!$('liftRest')&&!completedSets(indoorLive).length`,'undo completed set');
+ await run(`primary();indoorLive.used+=65;gymTick()`);
+ await check(`!$('liftRest')&&currentLift().j===1`,'timer advances to next set');
+ await run(`primary();endLiftRest();window.second=currentLift().item.id;liftList();liftRows(0);checkSet(0,0)`);
+ await check(`second==='machine1'&&currentLift().i===0&&currentLift().j===0`,'next exercise and edit earlier set');
+ await run(`for(let j=0;j<10&&currentLift();j++){const cur=currentLift();checkSet(cur.i,cur.j);if(indoorLive.restTo)endLiftRest()}indoorLive.used+=380;primary();commitSession()`);
+ await check(`state.exercise.at(-1).sets.length===8&&state.exercise.at(-1).volume===220&&drawer==='sf-record'`,'all eight sets and total volume saved once');
+ await run(`demoReset();jumpTo('cycle');fill('cycleWeeks','1');primary()`);
+ await delay(560);
+ await run(`window.showWorks=[];for(let i=0;i<7;i++){bookDay(i);showWorks.push(sel('.cycle-course h2,.cycle-rest b').textContent)}applyCycle()`);
+ await check(`showWorks.every((s,i)=>s===trainingOn(shift(today(),i)).title)&&state.guide.cycle?.source==='ai'`,'seven AI preview titles match applied workouts');
+ await run(`demoReset();openDietAt(today());goSel('.sf-date-picker .sf-link');monthMove(1);goSel('.calDays .other~button:not(.other), .calDays button:not(.other)')`);
+ await check(`guideDate()>today()&&!calendarMonth&&!!sel('.sf-meal-list')`,'compact day selector opens other months');
+ await check(`(async()=>{let videos=[...gymCatalog,...Object.values(movesDB)];for(let q of videos){previewMotion(q.id,'gym');const v=$('pose');const ok=await new Promise(r=>{let t=setTimeout(()=>r(false),4000);v.onloadeddata=()=>{clearTimeout(t);r(true)}});if(!ok||v.videoWidth!==660||v.videoHeight!==570||v.duration<=.5)throw Error('clip failed '+q.id)}return true})()`,'decode all 60 exercise demonstrations');
+ for(let [w,h] of [[320,640],[360,740],[390,845],[430,930]]){
+   await size(w,h);
+   await run(`window.fold=[];for(let k of ['height','set','play','week']){demoReset();jumpTo(k);const box=sel('.flow-scroll');fold.push(box.scrollHeight-box.clientHeight)}`);
+   await check('fold.every(v=>v<=1)','all key controls above the fold at '+w)
+ }
+}

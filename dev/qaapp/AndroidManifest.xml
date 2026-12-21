@@ -1,0 +1,11 @@
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    package="cn.shike.diary.localchecks">
+    <application
+        android:allowBackup="false"
+        android:label="Diary QA">
+        <activity
+            android:name="cn.shike.diary.CheckServices"
+            android:exported="true" />
+    </application>
+</manifest>
