@@ -180,7 +180,7 @@ export default async function testRouteFocus({ run, check, shot, call, delay }) 
   );
   await run('window.streetDemo=demoSave;demoReset()');
   await reminderChecks({ run, check, shot });
-  await positionRequests({ run, check, call, delay });
+  await positionRequests({ run, check, call, delay, shot });
 }
 async function reminderChecks({ run, check, shot }) {
   await run(`demoReset();window.daily=energy(today());state.goal=daily-1;render()`);
@@ -234,7 +234,7 @@ async function reminderChecks({ run, check, shot }) {
   await run(`demoReset()`);
 }
 
-async function positionRequests({ run, check, call, delay }) {
+async function positionRequests({ run, check, call, delay, shot }) {
   // Reuse the production handlers with a recording phone adapter. No real network or data.
   const html = frame
     .replace('const bridge = window.Phone;', 'let bridge = null;')
@@ -277,7 +277,32 @@ async function positionRequests({ run, check, call, delay }) {
     `calls.at(-1)[0]==='request'&&!calls.at(-1)[2]`,
     'periodic refresh requests new fix without dialog'
   );
-  await run(`response({});openDietAt(today());startNearby()`);
+  await run(`state.weatherData={at:Date.now()-900000,current:{time:today()+'T10:00',weather_code:1,apparent_temperature:19,wind_speed_10m:3},daily:{time:[today()]}};
+    window.expiredPosition=positionSeq;positionTimedOut(expiredPosition);response({},expiredPosition)`);
+  await check(
+    `!nearbyOrigin && !locationContext && !!positionNotice && !weatherFor(today()) && !!cachedWeather() && weatherChip().includes('上次')`,
+    'indoor timeout keeps a labelled weather report, never a route or dining origin'
+  );
+  await run(`weatherPlaceSheet()`);
+  await shot('dev/checks/indoor-fallback.png');
+  await run(`askPlace()`);
+  await check(
+    `$('sheet').innerText.includes('取消定位') && $('sheet').innerText.includes('上次天气')`,
+    'indoor refresh can be cancelled and keeps last weather time visible'
+  );
+  await run(`window.late=positionSeq;askPlace();response({},late);`);
+  await check(
+    `!locationContext&&!nearbyOrigin&&$('sheet').innerText.includes('已停止定位')`,
+    'cancel ignores late native position'
+  );
+  await run(`fine=false`);
+  await check(
+    `!cachedWeather()&&!weatherChip().includes('上次')`,
+    'revoked precise grant hides cached weather'
+  );
+  await run(`fine=true;state.weatherData.at=Date.now()-7*3600000`);
+  await check(`!cachedWeather()`, 'old indoor weather expires');
+  await run(`askPlace();response({accuracy:27,ageMs:4000});openDietAt(today());startNearby()`);
   await check(
     `calls.at(-1)[0]==='near'&&calls.at(-1)[1]===fix.lat&&calls.at(-1)[2]===fix.lon`,
     'nearby search uses original coordinates'

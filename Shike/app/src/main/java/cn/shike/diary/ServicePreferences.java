@@ -129,6 +129,25 @@ final class ServicePreferences {
         }
     }
 
+    // An unreadable dedicated chat configuration must never redirect chat to another provider.
+    private int serviceVersion;
+
+    synchronized int serviceVersion() {
+        return serviceVersion;
+    }
+
+    synchronized JSONObject buddyConfig() {
+        return read(configured(Slot.CHAT) ? Slot.CHAT : Slot.MEALS);
+    }
+
+    synchronized boolean buddyEnabled() {
+        return !prefs.getBoolean("buddyOnlineDisabled", false);
+    }
+
+    synchronized boolean setBuddyEnabled(boolean enabled) {
+        return prefs.edit().putBoolean("buddyOnlineDisabled", !enabled).commit();
+    }
+
     synchronized boolean write(Slot slot, JSONObject config) {
         try {
             SharedPreferences.Editor edit = prefs.edit();
@@ -136,12 +155,18 @@ final class ServicePreferences {
             if (raw == null) edit.remove(slot.name);
             else edit.putString(slot.name, protect(slot, raw));
             for (String old : slot.legacy) edit.remove(old);
+            if (slot == Slot.CHAT) {
+                // Disconnect means offline, even when a plan service remains configured.
+                if (raw == null) edit.putBoolean("buddyOnlineDisabled", true);
+                else if (!configured(Slot.CHAT)) edit.remove("buddyOnlineDisabled");
+            }
             if (slot == Slot.MEALS) {
                 if (raw == null) edit.putBoolean("personalAiDisabled", true);
                 else edit.remove("personalAiDisabled");
             }
             cached.remove(slot);
             if (!edit.commit()) return false;
+            if (slot != Slot.MAP) serviceVersion++;
             if (raw != null) cached.put(slot, raw);
             return true;
         } catch (GeneralSecurityException | IOException | RuntimeException unavailable) {

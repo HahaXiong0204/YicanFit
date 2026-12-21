@@ -2,7 +2,7 @@
 
 一款免登录的 Android 运动与饮食日记。在同一个页面看今天练什么、吃什么，记录实际运动、饮食和饮水。点日期栏里的「明天」就能提前看下一天。
 
-**[下载 Android 安装包](https://github.com/HahaXiong0204/YicanFit/releases/download/v2.3.0/YicanFit-2.3.0.apk)**　·　[查看 v2.3.0 发布包](https://github.com/HahaXiong0204/YicanFit/releases/tag/v2.3.0)　·　[数据说明](docs/DATA.md)　·　[复现测试](docs/TESTING.md)
+**[查看 v2.3.1 发布包](https://github.com/HahaXiong0204/YicanFit/releases/tag/v2.3.1)**　·　[数据说明](docs/DATA.md)　·　[复现测试](docs/TESTING.md)
 
 ![一餐日记的今日、明日、运动和饮水页面，使用示例数据](docs/images/overview.png)
 
@@ -11,13 +11,26 @@
 - **今日**　查看已记录的饮食摄入和运动消耗，按日期查看训练与餐单，管理饮水和戒烟提醒。
 - **运动**　选择居家跟练、跑步骑行或力量训练。跟练有动作示范，力量训练可以逐组记重量和次数。户外运动支持精确定位和地图轨迹。
 - **饮食**　按计划备餐、换菜、搜索食物或拍照核对多道菜。实际吃的餐品和份量可以单独改。
-- **搭子**　通过文字和餐照整理记录，调整训练。可选配本地聊天模型或兼容的在线服务。
+- **搭子**　告诉它「早上吃了肠粉，肉的」，再说「只吃了半份」，确认后记入同一顿早餐。还可以问「帮我分析最近七天的饮食和运动」。
 
 ## 安装与使用
 
 支持 Android 8.0 及以上，随包提供 arm64-v8a 和 x86_64 原生库。应用包名为 `cn.shike.diary`。使用本仓库相同签名版本的用户可以直接更新。请先保留原应用与数据。
 
-[交互预览](https://github.com/HahaXiong0204/YicanFit/releases/download/v2.3.0/YicanFit-2.3.0-preview.html)下载后用浏览器打开。预览使用示例数据。系统提醒、相机和实际 GPS 路线请在安卓端体验。
+「搭子 → 右上角菜单 → 搭子在线分析」可切换在线与本机模式。已配置问答服务时优先使用它，只配置了计划 AI 也能直接使用。在线分析可能产生服务费用。聊天气泡下的「在线分析」标记只在服务返回有效回复后出现。
+
+打开「今日 → 位置与天气」可以查看精度。室内信号不足时，可取消、重新定位或手动选择城市。上次天气会标出时间，附近用餐和运动轨迹仍需有效的精确位置。
+
+<details>
+<summary>看看早餐追问和室内定位提示</summary>
+
+下面分别是模拟模型回复和安卓模拟器的弱信号测试画面。
+
+<img src="docs/images/buddy-breakfast.png" alt="肉肠粉的份量、估算和确认卡片" width="305"> <img src="docs/images/indoor-location.png" alt="室内信号较弱时可重试或改选城市" width="290">
+
+</details>
+
+在仓库根目录执行 `node dev/preview.mjs` 可生成使用示例数据的离线交互预览。系统提醒、相机和实际 GPS 路线请在安卓端体验。
 
 <details>
 <summary>月历、能量明细、饮水提醒与戒烟记录</summary>

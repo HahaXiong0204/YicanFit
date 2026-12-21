@@ -139,7 +139,7 @@ function flexibleAdvice(d) {
   return { text, card: { kind: 'link', link: 'flex', d } };
 }
 function readBuddyFood(q) {
-  const list = q
+  const list = conversationFoods(q)
     .replace(
       /(?:还吃了|还喝了|又吃了|也吃了|我|今天|今日|刚刚|早上|早饭|早餐|晚上|晚饭|晚餐|下午茶|夜宵|宵夜|中午|午饭|午餐|加餐|刚才|昨天|昨日|昨晚|昨早|前天|今早|今晚|帮忙|帮|给我|请|记一下|记上|记下|记录|记了|记个|吃完了|吃掉了|吃了|喝了|刚吃|刚喝|^吃|^喝|^记)/g,
       ''
@@ -148,11 +148,12 @@ function readBuddyFood(q) {
     .replace(/和|还有|另外|以及|跟|配了|加了|还喝了|还吃了|还(?=[一二两三四五六七八九0-9])/g, '、');
   return readMealText(list, true);
 }
-function buddyLogReply(q, d) {
+function buddyLogReply(q, d, analysis = null) {
   if (d > today()) return { text: '等吃完再记吧。现在可以让我推荐明天的搭配。' };
   const blocked = draftSwitchError();
   if (blocked) return { text: blocked + '。' };
-  const rows = readBuddyFood(q);
+  const local = readBuddyFood(q);
+  const rows = mergeDraftSuggestions(q, local, analysis?.dishes);
   if (!rows.length) return { text: '把菜名和分量发给我，比如“午餐吃了半碗米饭和一个鸡蛋”。' };
   const followUp =
     /(还吃了|还喝了|另外|还有|再加|补充|也吃|又吃)/.test(q) &&
@@ -163,6 +164,22 @@ function buddyLogReply(q, d) {
   const slot = buddySlot(q) ?? (followUp ? mealBatch.slot : mealSlotAt(d));
   const pending = mealDraftFor(d, slot);
   if (pending) {
+    const same = pending.buddyQuery === q;
+    if (same || legacyBuddyDraft(pending, q)) {
+      const repair =
+        !same ||
+        (analysis?.dishes?.length && pending.rows.every((r) => r.idx == null && !r.custom && !r.manual));
+      if (repair && activateMealDraft(pending)) {
+        pending.rows = rows;
+        pending.buddyQuery = q;
+        pending.fromBuddy = true;
+        cacheMealDraft();
+      }
+      return {
+        text: analysis?.reply || '这份' + slots[slot] + '还在草稿里，没有重复记入。',
+        card: buddyDraftCard(pending),
+      };
+    }
     if (pending.replaces || !/(补上|补记|还吃|还喝|另外|还有|再加|补充|也吃|又吃)/.test(q)) {
       return {
         text: mealDraftTitle(pending) + '还有一份草稿。先打开它，或说“还吃了一个鸡蛋”来补充。',
@@ -174,14 +191,29 @@ function buddyLogReply(q, d) {
     mealBatch.touched = true;
     mealBatch.fromBuddy = true;
     cacheMealDraft();
+    if (analysis || (lastBuddyCard()?.inline && lastBuddyCard()?.draftId === pending.draftId))
+      return {
+        text: analysis?.reply || '已补到' + mealDraftTitle(pending) + '，核对后一起记入。',
+        card: buddyDraftCard(mealBatch),
+      };
     return { text: '已补到' + mealDraftTitle(pending) + '的草稿，核对后一起记入。', after: batchSheet };
   }
   parkMealDraft();
-  const text = rows.some((x) => x.idx == null)
-    ? '有些菜还没认准，帮我看一下名字和分量。'
-    : '整理了 ' + rows.length + ' 项，核对好就一起记进' + slots[slot] + '。';
-  mealBatch = { day: d, slot, time: clock(), path: '', rows, fromBuddy: true, draftId: uid(), touched: true };
+  mealBatch = {
+    day: d,
+    slot,
+    time: clock(),
+    path: '',
+    rows,
+    fromBuddy: true,
+    draftId: uid(),
+    touched: true,
+    buddyQuery: q,
+  };
   cacheMealDraft();
+  const inline = !!analysis || rows.some((r) => r.reference || r.name.includes('肠粉'));
+  const text = analysis?.reply || buddyDraftMessage(mealBatch);
+  if (inline) return { text, card: buddyDraftCard(mealBatch) };
   return { text, card: { kind: 'draft', d, s: slot, draftId: mealBatch.draftId }, after: batchSheet };
 }
 function buddyFoodSummary(d) {

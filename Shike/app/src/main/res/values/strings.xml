@@ -6,7 +6,7 @@
     <string
         name="app_name">一餐日记</string>
     <string
-        name="ai_chat_notice">点「问模型」时，会将本次问题和当日饮食摘要发送到所选服务。未配置计划服务时，也会用它编排计划。服务可能收费。</string>
+        name="ai_chat_notice">开启在线分析后，搭子会发送本次提问、相关饮食及活动摘要和最近的在线对话。可在搭子设置中关闭。未配置计划服务时，也会用它编排计划。服务可能收费。</string>
     <string
         name="ai_saved_key">已保存，修改地址时请重新填写</string>
     <string

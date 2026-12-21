@@ -1,0 +1,12 @@
+// Apply only with -I for the dedicated FitnessQA emulator smoke test.
+gradle.beforeProject { project ->
+    if (project.path != ':app') return
+    project.pluginManager.withPlugin('com.android.application') {
+        def dev = new File(project.rootDir.parentFile, 'dev')
+        def flow = new File(dev, 'flow')
+        project.layout.buildDirectory.set(new File(dev, 'checks/flow-build'))
+        project.android.buildTypes.debug.applicationIdSuffix = '.flowqa'
+        project.android.sourceSets.debug.java.srcDir(flow)
+        project.android.sourceSets.debug.manifest.srcFile(new File(flow, 'AndroidManifest.xml'))
+    }
+}

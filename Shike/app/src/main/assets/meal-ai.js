@@ -13,7 +13,7 @@ function openMealAiSettings(from = 'photo') {
   const c = mealAiInfo();
   fullSheet(
     'AI 服务设置',
-    '<p class="note">保存后，点生成计划会默认用 AI 按周期编排，发送目标、能量参考、训练和用餐偏好及候选课程与餐单，不发送姓名和定位坐标。附近搭配会用到地区名、天气与门店。餐照单独确认。服务可能计费。</p>' +
+    '<p class="note">保存后，点生成计划会默认用 AI 按周期编排，发送目标、能量参考、训练和用餐偏好及候选课程与餐单，不发送姓名和定位坐标。搭子默认沿用此服务分析提问、相关饮食和运动摘要及最近两轮在线对话，可单独设置或关闭。附近搭配会用到地区名、天气与门店。餐照单独确认。服务可能计费。</p>' +
       '<div class="entry-panel ai-config">' +
       textLabel(
         'HTTPS 接口地址',

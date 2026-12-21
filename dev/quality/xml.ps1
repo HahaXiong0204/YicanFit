@@ -1,7 +1,7 @@
 param([switch]$Write)
 $ErrorActionPreference='Stop'
 $root=Join-Path $PSScriptRoot '../../Shike/app/src/main'
-$files=@(Get-Item -LiteralPath "$root/AndroidManifest.xml", "$PSScriptRoot/../qaapp/AndroidManifest.xml")
+$files=@(Get-Item -LiteralPath "$root/AndroidManifest.xml", "$PSScriptRoot/../qaapp/AndroidManifest.xml", "$PSScriptRoot/../flow/AndroidManifest.xml")
 $files+=Get-ChildItem -LiteralPath "$root/res" -Filter '*.xml' -File -Recurse
 $settings=[Xml.XmlWriterSettings]::new()
 $settings.Indent=$true

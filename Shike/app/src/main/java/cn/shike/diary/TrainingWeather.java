@@ -31,7 +31,7 @@ final class TrainingWeather {
         conn.setInstanceFollowRedirects(false);
         conn.setConnectTimeout(12000);
         conn.setReadTimeout(18000);
-        conn.setRequestProperty("User-Agent", "ShikeDiary/2.3.0 (cn.shike.diary)");
+        conn.setRequestProperty("User-Agent", "ShikeDiary/2.3.1 (cn.shike.diary)");
         try (BufferedReader r = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"))) {
             StringBuilder b = new StringBuilder();
             for (String line; (line = r.readLine()) != null; ) {
@@ -125,64 +125,87 @@ final class TrainingWeather {
             return;
         }
         LocationManager manager = activity.getSystemService(LocationManager.class);
-        try {
-            List<String> providers = new ArrayList<>();
-            if (manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) providers.add(
-                LocationManager.GPS_PROVIDER
-            );
-            if (
-                Build.VERSION.SDK_INT >= 31 && manager.isProviderEnabled(LocationManager.FUSED_PROVIDER)
-            ) providers.add(LocationManager.FUSED_PROVIDER);
-            if (providers.isEmpty()) {
-                unavailable("请先打开手机定位。");
-                return;
-            }
-
-            // A recent, good satellite fix can already be available during an outdoor session.
-            Location best = null;
-            for (String provider : providers) {
+        if (manager == null) {
+            unavailable("系统定位不可用，可以手动选择城市。");
+            return;
+        }
+        List<String> providers = new ArrayList<>();
+        if (Build.VERSION.SDK_INT >= 31) providers.add(LocationManager.FUSED_PROVIDER);
+        providers.add(LocationManager.NETWORK_PROVIDER);
+        providers.add(LocationManager.GPS_PROVIDER);
+        // Some devices have no fused provider, or disable only one source.
+        providers.removeIf(provider -> !enabled(manager, provider));
+        if (providers.isEmpty()) {
+            unavailable("请先打开手机定位，或手动选择城市。");
+            return;
+        }
+        if (enabled(manager, LocationManager.PASSIVE_PROVIDER)) providers.add(
+            LocationManager.PASSIVE_PROVIDER
+        );
+        Location best = null;
+        for (String provider : providers) {
+            try {
                 Location fix = manager.getLastKnownLocation(provider);
                 if (
-                    PreciseLocation.usable(fix) && (best == null || fix.getAccuracy() < best.getAccuracy())
+                    PreciseLocation.usable(fix) &&
+                    (best == null ||
+                        fix.getElapsedRealtimeNanos() > best.getElapsedRealtimeNanos() ||
+                        (fix.getElapsedRealtimeNanos() == best.getElapsedRealtimeNanos() &&
+                            fix.getAccuracy() < best.getAccuracy()))
                 ) best = fix;
+            } catch (RuntimeException ignored) {
+                // A missing cache or disabled provider must not block the live requests.
             }
-            if (
-                best != null &&
-                best.getAccuracy() <= 15 &&
-                SystemClock.elapsedRealtimeNanos() - best.getElapsedRealtimeNanos() < 5_000_000_000L
-            ) {
-                found(best, id);
-                return;
-            }
-            listener = new LocationListener() {
-                public void onLocationChanged(Location fix) {
-                    if (activeRequest != id || listener != this) return;
-                    if (!PreciseLocation.allowed(activity)) {
-                        unavailable("精确位置权限已关闭。");
-                    } else if (PreciseLocation.usable(fix)) {
-                        stopUpdates();
-                        found(fix, id);
-                    }
+        }
+        if (PreciseLocation.usable(best)) {
+            found(best, id);
+            return;
+        }
+        listener = new LocationListener() {
+            public void onLocationChanged(Location fix) {
+                if (activeRequest != id || listener != this) return;
+                if (!PreciseLocation.allowed(activity)) {
+                    unavailable("精确位置权限已关闭。");
+                } else if (PreciseLocation.usable(fix)) {
+                    stopUpdates();
+                    found(fix, id);
                 }
+            }
 
-                public void onStatusChanged(String p, int status, Bundle extras) {}
+            public void onStatusChanged(String p, int status, Bundle extras) {}
 
-                public void onProviderEnabled(String p) {}
+            public void onProviderEnabled(String p) {}
 
-                public void onProviderDisabled(String p) {}
-            };
-            for (String provider : providers)
+            public void onProviderDisabled(String p) {}
+        };
+        boolean listening = false;
+        for (String provider : providers) {
+            try {
                 manager.requestLocationUpdates(provider, 1000, 0, listener, Looper.getMainLooper());
-            main.postDelayed(
-                () -> {
-                    if (activeRequest == id && listener != null) unavailable(
-                        "暂未取得精确位置，请靠近窗边或到室外重试。"
-                    );
-                },
-                25000
-            );
-        } catch (RuntimeException e) {
+                listening = true;
+            } catch (RuntimeException ignored) {
+                // Keep any other sources active when a provider disappears during registration.
+            }
+        }
+        if (!listening || !PreciseLocation.allowed(activity)) {
             unavailable("暂时无法定位，请检查手机定位和精确位置权限。");
+            return;
+        }
+        main.postDelayed(
+            () -> {
+                if (activeRequest == id && listener != null) unavailable(
+                    "室内信号可能较弱。可以开启 Wi-Fi 后重试，或手动选择城市。"
+                );
+            },
+            10000L
+        );
+    }
+
+    private static boolean enabled(LocationManager manager, String provider) {
+        try {
+            return manager.isProviderEnabled(provider);
+        } catch (RuntimeException ignored) {
+            return false;
         }
     }
 
@@ -209,6 +232,10 @@ final class TrainingWeather {
                 unavailable("精确位置权限已关闭。");
                 return;
             }
+            if (!PreciseLocation.usable(fix)) {
+                unavailable("这次定位已过期，请重新定位。");
+                return;
+            }
             stop();
             try {
                 send.accept(
@@ -219,18 +246,16 @@ final class TrainingWeather {
                         .put("lat", lat)
                         .put("lon", lon)
                         .put("accuracy", fix.getAccuracy())
-                        .put(
-                            "ageMs",
-                            Math.max(
-                                0,
-                                (SystemClock.elapsedRealtimeNanos() - fix.getElapsedRealtimeNanos()) /
-                                    1000000L
-                            )
-                        )
+                        .put("ageMs", PreciseLocation.ageMs(fix))
                 );
             } catch (JSONException ignored) {}
         };
-        main.postDelayed(() -> finish.accept("当前位置"), 2500);
+        long budget = LocationQuality.labelBudgetMs(PreciseLocation.ageMs(fix));
+        if (budget == 0L) {
+            finish.accept("当前位置");
+            return;
+        }
+        main.postDelayed(() -> finish.accept("当前位置"), budget);
         executor.execute(() -> {
             String label = "当前位置";
             try {

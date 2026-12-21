@@ -16,6 +16,43 @@ public final class MealAITest {
     }
 
     @Test
+    public void buddyParsesMealWithoutInventingServingOrAcceptingActions() throws Exception {
+        String content =
+            "{\"reply\":\"吃了几份？\",\"action\":\"save\",\"dishes\":[{\"name\":\"肉肠粉\",\"grams\":-1,\"kcal100\":3000,\"portion\":\"半份\"}]}";
+        JSONObject answer = MealAI.parseBuddy(content, true);
+        assertFalse(answer.has("action"));
+        JSONObject food = answer.getJSONArray("dishes").getJSONObject(0);
+        assertTrue(food.isNull("grams"));
+        assertTrue(food.isNull("kcal100"));
+        assertEquals("半份", food.getString("portion"));
+        assertEquals("肉肠粉", food.getString("name"));
+    }
+
+    @Test
+    public void adviceCannotCreateDishesOrCommands() throws Exception {
+        String content = "{\"reply\":\"晚餐建议\",\"action\":\"apply\",\"dishes\":[{\"name\":\"米饭\"}]}";
+        JSONObject answer = MealAI.parseBuddy(content, false);
+        assertFalse(answer.has("action"));
+        assertEquals(0, answer.getJSONArray("dishes").length());
+    }
+
+    @Test
+    public void rejectsEmptyOrMalformedBuddyReply() throws Exception {
+        for (String raw : new String[] {
+            "",
+            "{}",
+            "{\"reply\":\"  \"}",
+            "{\"reply\":\"x\",\"dishes\":[{}]}",
+            "{\"reply\":12,\"dishes\":[]}",
+        }) {
+            try {
+                MealAI.parseBuddy(raw, true);
+                fail("invalid buddy response");
+            } catch (JSONException expected) {}
+        }
+    }
+
+    @Test
     public void addsChatPathWithoutDuplicatingVersion() {
         for (String base : new String[] {
             "https://example.test",

@@ -30,6 +30,7 @@ const pages = {
   positioning: "visit('today');weatherPlaceSheet()",
   startRoute: "visit('sports');trackSetup('walk',5)",
   readyMeals: "jumpTo('readyMeals')",
+  riceRoll: "jumpTo('riceRoll')",
   buddyAdjust: "jumpTo('adjustDemo')",
   buddySequence: "jumpTo('postponeDemo')",
   mealPrepare:

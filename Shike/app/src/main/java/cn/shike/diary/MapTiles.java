@@ -83,7 +83,7 @@ final class MapTiles {
                 http.setReadTimeout(6500);
                 http.setRequestProperty(
                     "User-Agent",
-                    "ShikeDiary/2.3.0 (cn.shike.diary; Android fitness journal)"
+                    "ShikeDiary/2.3.1 (cn.shike.diary; Android fitness journal)"
                 );
                 http.setRequestProperty("Accept", "image/png");
                 if (saved != null) {

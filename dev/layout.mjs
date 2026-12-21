@@ -42,6 +42,7 @@ export default async function testLayout({ size, run, delay, check, errs }) {
     "jumpTo('remind')",
     'moveLibrary();previewMotion(liftPlans[0].ids[0]);liftPreview(0,liftPlans[0].ids[0])',
     'visit("chat")',
+    'jumpTo("riceRoll")',
     'visit("chat");buddySettings()',
     'visit("chat");buddyAutoSettings()',
     'visit("chat");sendPreset("今天只有15分钟，换成室内练");sendPreset("推荐一个不吃鸡蛋的食堂晚餐")',

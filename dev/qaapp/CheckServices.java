@@ -65,7 +65,13 @@ public final class CheckServices extends Activity {
             check(service.saveAi(MEALS, other, "model", "").isEmpty());
             check(!prefs.contains("personalAiDisabled") && service.read(MEALS).optString("key").isEmpty());
             check(service.write(MAP, null) && !service.configured(MAP));
+            check("new".equals(service.buddyConfig().optString("model")) && service.buddyEnabled());
             check(service.write(CHAT, null) && !service.configured(CHAT));
+            check(!service.buddyEnabled() && "model".equals(service.buddyConfig().optString("model")));
+            check(service.setBuddyEnabled(true) && service.buddyEnabled());
+            check(service.buddyConfig().optString("key").isEmpty());
+            check(service.setBuddyEnabled(false) && !new ServicePreferences(prefs).buddyEnabled());
+            check(service.write(MEALS, null) && service.buddyConfig().length() == 0);
             check(new ServicePreferences(prefs).read(CHAT).length() == 0);
             Log.i("DiaryQA", run + " PASS " + count);
         } catch (Throwable e) {

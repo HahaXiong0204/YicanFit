@@ -24,6 +24,17 @@ public class LocationQualityTest {
     }
 
     @Test
+    public void indoorFixMustStillBePreciseAndFreshAfterGeocoding() {
+        assertEquals(1800, LocationQuality.labelBudgetMs(2500));
+        assertEquals(600, LocationQuality.labelBudgetMs(11000));
+        assertEquals(0, LocationQuality.labelBudgetMs(11990));
+        assertEquals(0, LocationQuality.labelBudgetMs(-1));
+        assertEquals(0, LocationQuality.labelBudgetMs(Long.MAX_VALUE));
+        assertTrue(LocationQuality.usable(22, 114, 28, 11000));
+        assertFalse(LocationQuality.usable(22, 114, 32, 1000));
+    }
+
+    @Test
     public void rejectsInvalidPoints() {
         assertFalse(LocationQuality.usable(Double.NaN, 0, 4, 5));
         assertFalse(LocationQuality.usable(0, Double.POSITIVE_INFINITY, 4, 5));

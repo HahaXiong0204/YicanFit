@@ -15,60 +15,76 @@ const chrome = spawn(
     '--no-default-browser-check',
     '--disable-extensions',
     '--disable-sync',
-    '--remote-debugging-port=0',
+    '--remote-debugging-pipe',
     '--user-data-dir=' + profile,
     'about:blank',
   ],
-  { windowsHide: true }
+  { windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'pipe', 'pipe'] }
 );
 const chromeClosed = new Promise((r) => chrome.once('close', r));
 const delay = (t) => new Promise((r) => setTimeout(r, t));
-let ws;
-try {
-  const port = await new Promise((ok, fail) => {
-    const t = setTimeout(() => fail(Error('Timed out waiting for the headless test browser')), 25000);
-    let buffer = '';
-    function rejected(e) {
-      clearTimeout(t);
-      fail(e);
+// Talk only to this child process. Some Windows hosts allocate TCP ports blocked by fetch.
+const input = chrome.stdio[3],
+  output = chrome.stdio[4];
+const qs = new Map(),
+  errs = [];
+let n = 0,
+  sessionId,
+  stopped;
+function abort(error) {
+  stopped ??= error;
+  for (const pending of qs.values()) pending.reject(stopped);
+  qs.clear();
+}
+chrome.once('error', abort);
+chrome.once('exit', (code) => abort(Error('Test browser exited with code ' + code)));
+input.on('error', abort);
+output.on('error', abort);
+let buffer = '';
+output.setEncoding('utf8');
+output.on('data', (chunk) => {
+  const packets = chunk.split('\0');
+  packets[0] = buffer + packets[0];
+  buffer = packets.pop();
+  for (const packet of packets) {
+    if (!packet) continue;
+    let x;
+    try {
+      x = JSON.parse(packet);
+    } catch (err) {
+      abort(err);
+      return;
     }
-    chrome.once('error', rejected);
-    chrome.once('exit', (code) => rejected(Error(`Browser exited (${code})`)));
-    chrome.stderr.on('data', (b) => {
-      buffer = (buffer + String(b)).slice(-4000);
-      const match = buffer.match(/ws:\/\/127\.0\.0\.1:(\d+)\//);
-      if (match) {
-        clearTimeout(t);
-        ok(match[1]);
-      }
-    });
-  });
-  const p = (await (await fetch('http://127.0.0.1:' + port + '/json/list')).json()).find(
-    (x) => x.type === 'page'
-  );
-  ws = new WebSocket(p.webSocketDebuggerUrl);
-  await new Promise((r, j) => {
-    ws.onopen = r;
-    ws.onerror = j;
-  });
-  let n = 0;
-  const qs = new Map(),
-    errs = [];
-  ws.onmessage = (e) => {
-    const x = JSON.parse(e.data);
     if (x.id) {
-      qs.get(x.id)?.(x);
+      const pending = qs.get(x.id);
       qs.delete(x.id);
+      if (x.error) pending?.reject(Error(x.error.message));
+      else pending?.resolve(x.result);
     }
-    if (x.method === 'Runtime.exceptionThrown')
+    if (x.method === 'Runtime.exceptionThrown' && x.sessionId === sessionId)
       errs.push(x.params.exceptionDetails.exception?.description?.slice(0, 180));
-  };
-  const call = (method, params = {}) =>
-    new Promise((r, j) => {
-      const id = ++n;
-      qs.set(id, (x) => (x.error ? j(Error(x.error.message)) : r(x.result)));
-      ws.send(JSON.stringify({ id, method, params }));
+  }
+});
+const call = (method, params = {}) =>
+  new Promise((resolve, reject) => {
+    if (stopped) return reject(stopped);
+    const id = ++n;
+    const timer = setTimeout(() => abort(Error('Timeout: ' + method)), 120000);
+    qs.set(id, {
+      resolve(x) {
+        clearTimeout(timer);
+        resolve(x);
+      },
+      reject(e) {
+        clearTimeout(timer);
+        reject(e);
+      },
     });
+    input.write(JSON.stringify({ id, method, params, sessionId }) + '\0');
+  });
+try {
+  const { targetId } = await call('Target.createTarget', { url: 'about:blank' });
+  ({ sessionId } = await call('Target.attachToTarget', { targetId, flatten: true }));
   const run = async (expression) => {
     const x = await call('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true });
     if (x.exceptionDetails) throw Error(x.exceptionDetails.exception?.description?.slice(0, 340));
@@ -101,8 +117,7 @@ try {
   await test.default({ size, call, run, delay, shot, check, errs });
   if (errs.length) throw Error(errs.join('\n'));
 } finally {
-  if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ id: 0, method: 'Browser.close' }));
-  ws?.close();
+  if (input.writable && !stopped) input.end(JSON.stringify({ id: ++n, method: 'Browser.close' }) + '\0');
   const timer = setTimeout(() => chrome.kill(), 2400);
   await chromeClosed;
   clearTimeout(timer);

@@ -18,6 +18,7 @@ const files = [
   }),
   ...[
     'dev/qaapp/CheckServices.java',
+    'dev/flow/DiaryFlow.java',
     'dev/PlanContract.java',
     'dev/quality/format.mjs',
     'dev/quality/review.mjs',

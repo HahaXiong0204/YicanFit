@@ -12,7 +12,7 @@ try{
     $code=$LASTEXITCODE
     Get-Content -Encoding utf8 ../dev/lint.log | Select-Object -Last 24
     if($code){exit $code}
-    $expect=@{MealAITest=8;CompanionTest=3;LocationQualityTest=6;MapTilesTest=8;WaterScheduleTest=11}
+    $expect=@{MealAITest=11;CompanionTest=3;LocationQualityTest=7;MapTilesTest=8;WaterScheduleTest=11}
     $count=0
     foreach($name in $expect.Keys){
         $file="app/build/test-results/testReleaseUnitTest/TEST-cn.shike.diary.$name.xml"

@@ -116,14 +116,7 @@ function buddyReply(q) {
     return { text: '好的，保持原样。' };
   const correction = receiptReply(q, previous);
   if (correction) return correction;
-  if (
-    /(?:吃了|吃完了|刚吃|喝了|记下|记一下|帮我记|记入|我吃的|记录了)/.test(q) &&
-    !/没吃|没喝|还没|没记|计划|是不是|多少热量|了吗|已经记|不想记|怎么记|想吃|记录了什么|能吃|多吃了|过量|补偿|加练|运动|跑步|喝水|骑行/.test(
-      q
-    ) &&
-    !askFirst.test(q)
-  )
-    return buddyLogReply(q, d);
+  if (buddyMealIntent(q)) return buddyLogReply(q, d);
   if (/吃多|补偿|罚|超标|抵消|加练消耗|过量/.test(q))
     return { text: '照常记录这餐，保留原来的活动安排。', card: { kind: 'link', link: 'diary', d: today() } };
   if (swapRequest(q)) return proposeSwap(q);
@@ -206,6 +199,7 @@ function buddyCardTap(index, op) {
   const m = state.messages[index],
     c = m?.card;
   if (!c) return;
+  if (c.kind === 'draft' && c.inline) return onBuddyDraft(c, op);
   const { d, s } = c;
   if (op === 'link') {
     switch (c.link) {

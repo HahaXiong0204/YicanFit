@@ -49,7 +49,7 @@ try {
         Write-Output "Browser interaction checks: $total"
     }
     if ($Suite -eq 'Emulator') {
-        foreach ($task in 'contract','service-check') {
+        foreach ($task in 'contract','service-check','flow-check') {
             & "./dev/$task.ps1" -Device $Device
             if ($LASTEXITCODE) { throw "Failed emulator test: $task" }
         }

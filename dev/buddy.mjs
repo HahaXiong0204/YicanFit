@@ -1,4 +1,11 @@
-export default async function testCompanion({ run, check, delay }) {
+import { frame } from './bundle.mjs';
+export default async function testCompanion({ run, check, delay, shot, call }) {
+  // Only the isolated test frame may swap the phone transport for a recording adapter.
+  const html = frame.replace('const bridge = window.Phone;', 'let bridge = null;');
+  await call('Page.navigate', { url: 'about:blank?companion-qa' });
+  await delay(130);
+  await run('document.open();document.write(' + JSON.stringify(html) + ');document.close()');
+  await delay(250);
   await run(`
  window.dialog=()=>state.messages.at(-1)?.card;
  window.lastText=()=>state.messages.at(-1)?.text||'';
@@ -26,6 +33,7 @@ export default async function testCompanion({ run, check, delay }) {
   await mealInbox({ run, check });
   await reminders({ run, check });
   await extras({ run, check });
+  await smartBuddy({ run, check, shot });
 }
 async function mealInbox({ run, check }) {
   await run(
@@ -453,7 +461,172 @@ async function extras({ run, check }) {
   );
   await run(`resetBuddy();sayIt('明天只有15分钟，换成居家有氧');nativeEvent('answer','我已修改所有计划')`);
   await check(
-    `Object.keys(state.motionEdits).length===1&&!dialog()`,
-    'free text model response cannot execute an action'
+    `Object.keys(state.motionEdits).length===1&&dialog()?.status==='applied'&&!lastText().includes('修改所有计划')`,
+    'unsolicited legacy text cannot execute an action or replace the last plan card'
   );
+}
+
+async function smartBuddy({ run, check, shot }) {
+  await run(`resetBuddy();window.originalBridge=bridge;window.replay='早上吃了肠粉，肉的';sayIt(replay)`);
+  await check(
+    `!drawer&&mealBatch.slot===0&&mealBatch.rows.length===1&&mealBatch.rows[0].name==='肉肠粉'&&mealBatch.rows[0].reference&&!state.meals.length&&!!document.querySelector('.buddy-review')`,
+    'offline spoken rice roll qualifier stays a single editable breakfast'
+  );
+  await run(`sayIt('牛肉的，只吃了半份')`);
+  await check(
+    `mealBatch.rows[0].name==='牛肉肠粉'&&mealBatch.rows[0].g===100&&!mealBatch.rows[0].reference`,
+    'spoken filling and half portion refine a draft'
+  );
+  await run(`resetBuddy();sayIt('早上吃了一份肠粉，肉的，喝了一杯豆浆');`);
+  await check(
+    `mealBatch.rows.length===2 &&mealBatch.rows[0].g===200&&mealBatch.rows[1].g===250`,
+    'a filling and a separate drink are not merged'
+  );
+  await run(`resetBuddy();
+  window.cfg={enabled:true,model:'test-model',dedicated:false};
+  window.wire=[];window.stopped=[];
+  bridge=new Proxy({save:()=>true,track:()=>'{}',modelInfo:()=>'{}',aiName:()=>'',localStatus:()=>'ready',
+    buddyAiInfo:()=>JSON.stringify(cfg),analyzeBuddy:(id,input)=>{wire.push({id,input:JSON.parse(input)});return true},
+    cancelBuddy:id=>stopped.push(id),setBuddyOnline:v=>{cfg.enabled=v;return true}},
+    {get:(t,k)=>t[k]||(()=>null)});
+  window.answer=(update={},id=wire.at(-1).id)=>nativeEvent('buddyAnswer',JSON.stringify({
+    id,reply:'肉肠粉的馅量和酱汁会影响估算。你吃了半份，还是一整份？',
+    dishes:[{name:'猪肉肠粉',grams:580,kcal100:480},{name:'肉的',grams:300}],...update}));
+  window.sendOnline=()=>{state.weatherPlace={name:'私密地址',mode:'device'};nearbyOrigin={lat:22.552459,lon:114.049862};
+    sayIt(replay);sendChat(replay)};
+  sendOnline();`);
+  await check(
+    `busyAI&&wire.length===1&&wire[0].input.mode==='log'&&wire[0].input.slot==='早餐'&&wire[0].input.question===replay&&$('chatlog').innerText.includes('正在分析')`,
+    'ordinary send uses configured plan service once ahead of offline model'
+  );
+  await check(
+    `wire[0].input.reference.length===1&&!/私密地址|22\\.552459|114\\.049862|photo|body|endpoint|key/.test(JSON.stringify(wire))`,
+    'log request excludes coordinates, profile, photos and service details'
+  );
+  await run(`answer({},wire[0].id+1)`);
+  await check(`busyAI&&!mealBatch&&state.messages.length===1`, 'foreign AI callback cannot create a meal');
+  await run(`answer();answer();`);
+  await check(
+    `!busyAI&&state.messages.length===2&&state.messages.at(-1).online&&lastText().includes('酱汁')&&mealBatch.rows.length===1&&mealBatch.rows[0].name==='肉肠粉'&&mealBatch.rows[0].g===200&&mealBatch.rows[0].reference&&!meals().length&&document.querySelectorAll('.buddy-review').length===1&&!!document.querySelector('.buddy-source')`,
+    'analysis is shown with one uncommitted local estimate and ignores invented extras'
+  );
+  await shot('dev/checks/buddy-breakfast.png');
+  await run(`sayIt('只吃了半份');`);
+  await check(
+    `!busyAI&&mealBatch.rows[0].g===100&&document.querySelector('.buddy-review').innerText.includes('125 千卡')&&document.querySelectorAll('.buddy-review').length===1`,
+    'half serving updates one pending card'
+  );
+  await run(
+    `tapBuddy('portion2');tapBuddy('portion0');window.lastDraftIndex=lastIndex();tapBuddy('commit');tapBuddy('commit',lastDraftIndex);`
+  );
+  await check(
+    `!mealBatch&&meals().length===1&&meals()[0].slot===0&&meals()[0].g===100&&energy(today())===125&&dialog().kind==='receipt'`,
+    'inline confirmation cannot record a meal twice'
+  );
+  await run(`sayIt('帮我分析今天的饮食怎么样？');`);
+  await check(
+    `busyAI&&wire.at(-1).input.recorded.kcal===125&&wire.at(-1).input.recorded.items[0].name==='肉肠粉'&&wire.at(-1).input.context.length===1`,
+    'ordinary question includes actual meals and limited recent online turns'
+  );
+  await run(`answer({reply:'你记录了早餐。<img onerror="throw 1">',action:'delete'});`);
+  await check(
+    `!mealBatch&&meals().length===1&&$('chatlog').innerText.includes('<img')&&!$('chatlog').querySelector('img[onerror]')`,
+    'analysis is escaped text, never an executable action'
+  );
+  await run(`resetBuddy();window.originalDinner=night().name;sayIt('帮我推荐晚餐')`);
+  await check(
+    `busyAI&&wire.at(-1).input.mode==='advice'&&!!wire.at(-1).input.candidate.title`,
+    'meal preview is provided to analysis'
+  );
+  await run(`answer({reply:'这份晚餐有主食和蛋白质，按实际用餐情况调整份量。',dishes:[]})`);
+  await check(
+    `!busyAI&&lastText().includes('主食')&&dialog()?.status==='preview'&&night().name===originalDinner&&dialog().title===wire.at(-1).input.candidate.title`,
+    'AI rationale keeps the actionable preview without changing dinner'
+  );
+  await run(`sayIt('就这个');`);
+  await check(
+    `!busyAI&&dialog()?.status==='applied'&&night().name!==originalDinner`,
+    'explicit plan acceptance remains local'
+  );
+  await run(`resetBuddy();sayIt('早上吃了半碗米饭和一个鸡蛋');answer({dishes:[{name:'米饭',grams:480}]})`);
+  await check(
+    `mealBatch.rows.length===2&&mealBatch.rows.map(r=>r.g).join()==='75,50'`,
+    'provider cannot erase a known food or replace a stated portion'
+  );
+  await run(
+    `resetBuddy();sayIt('中午吃了碗仔翅');answer({reply:'分量大概多少？',dishes:[{name:'碗仔翅',grams:null,kcal100:65}]})`
+  );
+  await check(
+    `mealBatch.rows.length===1&&mealBatch.rows[0].buddyEstimate&&mealBatch.rows[0].reference&&!meals().length&&$('chatlog').innerText.includes('含 AI 估值')`,
+    'non-catalog estimates stay editable and labelled'
+  );
+  await run(`resetBuddy();sayIt(replay);answer({error:'auth',reply:''});`);
+  await check(
+    `lastText().includes('密钥')&&lastText().includes('本机')&&mealBatch.rows.length===1&&!state.messages.at(-1).online&&!!document.querySelector('.buddy-retry')`,
+    'authentication error gives truthful local fallback and retry'
+  );
+  await run(`retryBuddy(lastIndex());answer();`);
+  await check(
+    `mealDrafts().length===1&&mealBatch.rows.length===1&&!meals().length&&state.messages.at(-1).online`,
+    'retry reuses an existing draft'
+  );
+  await run(`resetBuddy();sayIt(replay);cancelBuddyAnalysis();answer();`);
+  await check(
+    `!busyAI&&!mealBatch&&stopped.at(-1)===wire.at(-1).id&&$('say').value===replay`,
+    'stop preserves text and discards late result'
+  );
+  await run(
+    `resetBuddy();sayIt(replay);window.oldResponse=wire.at(-1).id;state.meals.push({day:today(),name:'苹果',slot:0,k:45,g:100});answer({},oldResponse);`
+  );
+  await check(
+    `!mealBatch&&meals().length===1&&lastText().includes('变化')`,
+    'a stale response does not replace newer records'
+  );
+  await run(
+    `resetBuddy();mealBatch={day:today(),slot:0,time:clock(),path:'',draftId:uid(),fromBuddy:true,touched:true,rows:['肠粉','肉的'].map(name=>({name,g:100,idx:null,manual:false,suggestions:[]}))};cacheMealDraft();save();sayIt(replay);answer();`
+  );
+  await check(
+    `mealDrafts().length===1&&mealBatch.rows.length===1&&mealBatch.rows[0].name==='肉肠粉'`,
+    'upgrade repairs the old split draft when resending the same meal'
+  );
+  await run(`sayIt('这份热量怎么算的？')`);
+  await check(
+    `wire.at(-1).input.draft[0].unconfirmedPortion && wire.at(-1).input.draft[0].protein===7.9 &&
+    wire.at(-1).input.recorded.items.length===0`,
+    'a follow-up gets estimated nutrients separately from actual meals'
+  );
+  await run(`answer({reply:'先按参考份量算，知道实际克数可以调整。',dishes:[]});sayIt('只吃了半份');`);
+  await check(
+    `!busyAI&&mealBatch.rows[0].g===100&&document.querySelectorAll('.buddy-review').length===1`,
+    'a nutrition detour keeps the portion editor linked to the original dish'
+  );
+  await run(`resetBuddy();sayIt('刚刚吃了点东西');answer({dishes:[],reply:'吃了哪些东西？'})`);
+  await check(
+    `!mealBatch&&!meals().length&&lastText().includes('哪些')`,
+    'ask for the missing food without a phantom draft'
+  );
+  await run(`resetBuddy();sayIt('早上吃了肠粉，肉的，多少热量？')`);
+  await check(
+    `wire.at(-1).input.mode==='question'&&wire.at(-1).input.reference[0].kcal===250&&!mealBatch`,
+    'rice roll calorie question supplies local reference without logging a meal'
+  );
+  await run(`answer({dishes:[],reply:'按一份估算。'});resetBuddy();
+    state.meals.push({day:shift(today(),-2),slot:0,k:125,p:4,g:100,name:'测试菜名'});
+    sayIt('帮我分析最近七天的饮食和运动')`);
+  await check(
+    `wire.at(-1).input.period.days.length===7 && wire.at(-1).input.period.days[4].kcal===125 &&
+    wire.at(-1).input.period.days[5].kcal===null && !/测试菜名|context|recorded|body/.test(JSON.stringify(wire.at(-1).input))`,
+    'weekly analysis sends dated totals and distinguishes missing records from zero intake'
+  );
+  await run(`answer({error:'network',reply:''});`);
+  await check(
+    `lastText().includes('饮食 1 天')&&lastText().includes('1 餐')`,
+    'response failure retains the requested time window in the local summary'
+  );
+  await run(`resetBuddy();toggleBuddyOnline(false);window.offlineCount=wire.length;sayIt(replay);`);
+  await check(
+    `wire.length===offlineCount&&!busyAI&&mealBatch.slot===0&&document.querySelector('.buddy-service').innerText==='本机模式'`,
+    'opt out stops automatic requests without breaking manual meal entry'
+  );
+  await run(`bridge=originalBridge;nearbyOrigin=null;resetBuddy()`);
 }

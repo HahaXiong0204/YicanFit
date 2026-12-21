@@ -361,13 +361,14 @@ function openDietAt(d) {
   visit('diet');
 }
 function weatherChip() {
-  const w = weatherFor(today()),
-    loc = (state.followWeather && positionNotice ? '重新定位' : state.weatherPlace?.name || '')
+  const cached = cachedWeather(),
+    w = weatherFor(today()) || cached,
+    loc = (state.followWeather && positionNotice && !cached ? '重新定位' : state.weatherPlace?.name || '')
       .split(/·|，| /)
       .filter(Boolean)
       .at(-1);
   const summary = w
-    ? w.summary.replace(/^当前 |^预报 | 体感| 最高| ·/g, '')
+    ? (cached ? '上次 ' : '') + w.summary.replace(/^当前 |^预报 | 体感| 最高| ·/g, '')
     : locationContext === 'autoWeather' || weatherBusy
       ? '更新中'
       : '';

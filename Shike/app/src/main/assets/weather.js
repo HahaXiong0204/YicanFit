@@ -6,7 +6,9 @@ let placeSeq = 0,
   weatherBusy = false,
   lastWeatherAttempt = 0,
   weatherMessage = '';
-let locationContext = '';
+let locationContext = '',
+  positionTimeout = 0,
+  positionHint = 0;
 const commonPlaces = [
   ['北京', 39.9, 116.4],
   ['上海', 31.2, 121.5],
@@ -72,11 +74,26 @@ function quickPlace(i) {
   choosePlace({ name: p[0], lat: p[1], lon: p[2] });
 }
 function askPlace() {
+  if (locationContext === 'place') {
+    dropPositionRequest();
+    $('cityHits').textContent = '已停止定位，可手动选择城市。';
+    return;
+  }
   useTrainingLocation('place');
 }
 let positionSeq = 0;
 let positionNotice = '';
+function resetPositionWait() {
+  clearTimeout(positionTimeout);
+  clearTimeout(positionHint);
+  if (locationContext === 'place') {
+    const button = $('sheet').querySelector('.position-chooser .primary');
+    if (button)
+      button.innerHTML = ic('my_location') + (state.followWeather ? ' 重新精确定位' : ' 使用精确定位');
+  }
+}
 function dropPositionRequest() {
+  resetPositionWait();
   if (locationContext) bridge?.cancelWeatherLocation?.();
   locationContext = '';
   positionSeq++;
@@ -113,7 +130,9 @@ function positionHelp(reason) {
 }
 function positionStatus() {
   if (!bridge?.hasWeatherPermission?.()) return '请先为应用开启精确位置';
-  if (!isLocalOrigin(600000)) return '重新定位可查看最新精度';
+  const cached = cachedWeather();
+  if (cached) return '上次天气 · ' + forecastTime() + ' · ' + cached.summary.replace(/^当前 |^预报 /, '');
+  if (!isLocalOrigin(600000)) return state.weatherData ? '上次天气已过期，可重新定位' : '定位更新当地天气';
   const mins = Math.floor((Date.now() - nearbyOrigin.at) / 60000);
   return `${mins ? mins + ' 分钟前' : '刚刚'}定位 · 精度约 ${Math.max(1, Math.round(nearbyOrigin.accuracy))} 米`;
 }
@@ -135,11 +154,33 @@ function useTrainingLocation(context) {
   }
   if (context === 'place') placeSeq++;
   locationContext = context;
-  positionNotice = '';
+  if (context !== 'nearDining' && !cachedWeather()) positionNotice = '';
   const info = $(context === 'place' ? 'cityHits' : 'trainingLocationNote');
+  const id = ++positionSeq;
   if (info) info.textContent = '正在获取精确位置…';
+  if (context === 'place') {
+    const btn = $('sheet').querySelector('.position-chooser .primary');
+    if (btn) btn.innerHTML = ic('close') + ' 取消定位';
+  }
   if (context === 'main') toast('正在获取精确位置…');
-  bridge.weatherLocation(++positionSeq, context !== 'autoWeather');
+  positionHint = setTimeout(() => {
+    if (id !== positionSeq || !info?.isConnected) return;
+    info.textContent = '信号较弱，可以开启 Wi-Fi，或手动选择城市。';
+  }, 3500);
+  // A bridge failure, backgrounding or a lost permission callback must not leave a spinner forever.
+  positionTimeout = setTimeout(() => positionTimedOut(id), bridge.hasWeatherPermission?.() ? 14000 : 45000);
+  try {
+    bridge.weatherLocation(id, context !== 'autoWeather');
+  } catch {
+    positionTimedOut(id);
+  }
+}
+function positionTimedOut(id) {
+  if (id !== positionSeq || !locationContext) return;
+  const context = locationContext;
+  dropPositionRequest();
+  if (['main', 'autoWeather'].includes(context) || context === drawer)
+    positionFailed(context, '暂时无法精确定位，请检查定位权限或稍后重试。');
 }
 function findCity() {
   dropPositionRequest();
@@ -223,7 +264,12 @@ function positionFailed(context, reason) {
     return;
   }
   positionNotice = reason;
-  if (context === 'place' && drawer === 'place') $('cityHits').innerHTML = positionHelp(reason);
+  if (drawer === 'place') {
+    const status = $('sheet').querySelector('.position-info small');
+    if (status && state.followWeather) status.textContent = positionStatus();
+  }
+  if ((context === 'place' || context === 'autoWeather') && drawer === 'place')
+    $('cityHits').innerHTML = positionHelp(reason);
   else if (context === 'guideEquipment' && drawer === 'guideEquipment' && $('trainingLocationNote'))
     $('trainingLocationNote').innerHTML = positionHelp(reason);
   else if (context === 'main') {
@@ -264,8 +310,20 @@ function refreshForecast(force = false) {
 }
 function weatherFor(d) {
   if (state.followWeather && (positionNotice || !bridge?.hasWeatherPermission?.())) return null;
+  return forecastFor(d);
+}
+// The old weather report is display-only. Never use it as a fresh location or for planning.
+function cachedWeather() {
+  if (!state.followWeather || !positionNotice || !bridge?.hasWeatherPermission?.()) return null;
+  return forecastFor(today());
+}
+function forecastTime() {
+  return new Date(state.weatherData.at).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+}
+function forecastFor(d) {
   const data = state.weatherData;
   if (!state.weatherPlace || !data || Date.now() - data.at > 6 * 3600000 || Date.now() < data.at) return null;
+  if (!Array.isArray(data.daily?.time) || typeof data.current?.time !== 'string') return null;
   const i = data.daily.time.indexOf(d);
   if (i < 0) return null;
   const current = d === today() && data.current.time.slice(0, 10) === d;
@@ -355,6 +413,7 @@ function weatherEvent(event, data) {
       result = null;
     }
     if (result?.id !== positionSeq) return;
+    resetPositionWait();
     locationContext = '';
     if (!['autoWeather', 'main'].includes(context) && context !== drawer) return;
     if (event === 'place' && usablePosition(result)) choosePlace(result, context, true);

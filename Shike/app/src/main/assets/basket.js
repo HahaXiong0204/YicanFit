@@ -205,8 +205,7 @@ function openCamera(camera = true, requestedSlot = null) {
   takePhoto(camera, requestedSlot);
 }
 function discardBasket() {
-  if (mealBatch?.draftId)
-    state.messages = state.messages.filter((m) => m.card?.draftId !== mealBatch.draftId);
+  retireBuddyDraft(mealBatch?.draftId);
   advanceMealDraft();
   if (!save()) {
     restoreMealDraftAfterError();

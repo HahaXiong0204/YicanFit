@@ -48,7 +48,7 @@ function settings() {
           customChat
       ) +
       sfTitle('关于') +
-      panel(sfRow('数据与素材说明', '一餐日记 2.3.0', 'about()', markIcon('info_outline'))),
+      panel(sfRow('数据与素材说明', '一餐日记 2.3.1', 'about()', markIcon('info_outline'))),
     'sf-settings'
   );
 }
@@ -131,9 +131,9 @@ function applySettings() {
 function about() {
   sheet(
     '数据与素材说明',
-    '<p>一餐日记 2.3.0 · 运动与饮食</p><p class="note">运动、路线、饮食、照片和身体记录保存在本机应用空间。卸载或清除应用数据会移除日记。系统语音输入由手机的语音服务提供。离线聊天使用 Qwen2.5 0.5B（Apache 2.0）与 llama.cpp（MIT）。仅在点「问在线模型」时才会向你配置的服务发送本条问题和当日饮食摘要。</p><h3>运动地图</h3><p class="note">开启街道底图时会向 OpenStreetMap 请求屏幕所在区域的地图图片，服务方可据此推断浏览区域。完整 GPS 轨迹留在本机。关闭底图仍可记录路线。地图数据 © OpenStreetMap contributors，遵循 ODbL。地图组件使用 Leaflet 1.9.4（BSD 2-Clause）。</p>' +
+    '<p>一餐日记 2.3.1 · 运动与饮食</p><p class="note">运动、路线、饮食、照片和身体记录保存在本机应用空间。卸载或清除应用数据会移除日记。系统语音输入由手机的语音服务提供。离线聊天使用 Qwen2.5 0.5B（Apache 2.0）与 llama.cpp（MIT）。搭子开启在线分析时，会发送提问、相关的饮食与运动摘要及最近两轮在线对话。优先使用问答服务，未单独设置时沿用计划 AI。可在搭子设置中切换到本机。</p><h3>运动地图</h3><p class="note">开启街道底图时会向 OpenStreetMap 请求屏幕所在区域的地图图片，服务方可据此推断浏览区域。完整 GPS 轨迹留在本机。关闭底图仍可记录路线。地图数据 © OpenStreetMap contributors，遵循 ODbL。地图组件使用 Leaflet 1.9.4（BSD 2-Clause）。</p>' +
       button('地图数据许可', 'showStreetCredit()', 'link wide') +
-      '<h3>附近用餐与天气</h3><p class="note">天气由 Open-Meteo 提供。选用手机定位后，只接受精确权限下符合精度要求的新位置。天气服务与查店时选用的地图服务会收到查询坐标。搭配建议不含定位坐标。高德地图按自己的定位权限规划步行路线。门店图片若标示为搭配示意，仅作参考。</p><h3>新手计划</h3><p class="note">维持需要量采用加拿大卫生部成人能量需要估算公式。普通成人的减脂或增肌菜单采用小幅调整作为配餐起点。运动参考 CDC 成人体力活动建议与 NHS 居家力量练习。份量为备餐参考，食材和调味品请按个人需要选择。</p><h3>本地识别</h3><p class="note">Google AIY Food V1、aspis 的 Food-101 Swin 与 ONNX Community 量化模型（Apache 2.0），通过 TensorFlow Lite 和 ONNX Runtime 在本机运行。使用 Google Mobile Food Segmenter 划分餐照区域并逐区识别，部分候选为英文。候选名称、食材和份量均可修改。开启视觉 AI 后，只有确认发送才会上传本餐照片。</p><h3>食物成分</h3><p class="note">美国农业部 FoodData Central，SR Legacy 2018。中文常用食材映射至原始条目，英文名称可检索。标注「家常做法估值」的菜品使用参考配方估算。不同做法、用油与份量会影响结果。</p><h3>图标</h3><p class="note">Microsoft Fluent Emoji（MIT）与 Google Material Icons（Apache 2.0）。</p>'
+      '<h3>附近用餐与天气</h3><p class="note">天气由 Open-Meteo 提供。选用手机定位后，只接受精确权限下符合精度要求的新位置。天气服务与查店时选用的地图服务会收到查询坐标。搭配建议不含定位坐标。高德地图按自己的定位权限规划步行路线。门店图片若标示为搭配示意，仅作参考。</p><h3>新手计划</h3><p class="note">维持需要量采用加拿大卫生部成人能量需要估算公式。普通成人的减脂或增肌菜单采用小幅调整作为配餐起点。运动参考 CDC 成人体力活动建议与 NHS 居家力量练习。份量为备餐参考，食材和调味品请按个人需要选择。</p><h3>本地识别</h3><p class="note">Google AIY Food V1、aspis 的 Food-101 Swin 与 ONNX Community 量化模型（Apache 2.0），通过 TensorFlow Lite 和 ONNX Runtime 在本机运行。使用 Google Mobile Food Segmenter 划分餐照区域并逐区识别，部分候选为英文。候选名称、食材和份量均可修改。开启视觉 AI 后，只有确认发送才会上传本餐照片。</p><h3>食物成分</h3><p class="note">美国农业部 FoodData Central，SR Legacy 2018。中文常用食材映射至原始条目，英文名称可检索。肠粉数据参考香港食物安全中心《中式点心的营养素含量》。肉馅不明确时取牛肉、叉烧肠粉两种参考值的均值。标注「家常做法估值」的菜品使用参考配方估算。不同做法、用油与份量会影响结果。</p><h3>图标</h3><p class="note">Microsoft Fluent Emoji（MIT）与 Google Material Icons（Apache 2.0）。</p>'
   );
 }
 function dismissSheet() {
@@ -310,16 +310,13 @@ window.nativeEvent = (event, data) => {
     buddyTyping();
     $('say').focus();
   }
-  if (event === 'answer') {
-    busyAI = false;
-    chatLine('buddy', data);
-    if (!save()) return;
-    if (tab === 'chat') {
-      render();
-      chatBottom();
-    }
+  if (event === 'buddyAnswer') buddyAnswer(data);
+  if (event === 'settings') {
+    onlineTurns = [];
+    if (drawer === 'sf-settings') settings();
+    else if (drawer === 'sf-buddy' || drawer === 'buddyCloud') buddySettings();
+    if (tab === 'chat') render();
   }
-  if (event === 'settings' && drawer === 'sf-settings') settings();
   if (
     event === 'resume' &&
     !drawer &&

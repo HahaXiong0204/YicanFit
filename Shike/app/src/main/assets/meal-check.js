@@ -31,7 +31,7 @@ function mealRow(r, i) {
   const name = r.name || foodGroups[r.group] || '待确认';
   const title = crop ? name : `${i + 1}　${name}`;
   const hint = item
-    ? `约 ${round(item.k)} 千卡${r.visionKcal ? ' · AI 估算' : r.reference ? ' · 参考量' : ''}`
+    ? `约 ${round(item.k)} 千卡${r.visionKcal || r.buddyEstimate ? ' · AI 估算' : r.reference ? ' · 参考量' : ''}`
     : '待核对';
   const food = button(
     crop + brief(title, hint),

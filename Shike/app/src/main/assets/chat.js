@@ -86,7 +86,8 @@ function buddyDisplayCard(c, index, active) {
       ? `<div class="buddy-btns">${tap(buddyLinks[c.link] + ic('chevron_right'), 'link')}</div>`
       : '';
   if (c.kind === 'swap') return swapTile(c, tap, active);
-  if (c.kind === 'receipt' || c.kind === 'draft') return receiptTile(c, tap);
+  if (c.kind === 'draft') return buddyDraftTile(c, tap);
+  if (c.kind === 'receipt') return receiptTile(c, tap);
   if (!['meal', 'motion'].includes(c.kind)) return '';
   const meal = c.kind === 'meal';
   const art = meal ? plate(recipeByName(c.title) || c.title) : pict(c.photo);
@@ -126,7 +127,7 @@ function buddyHistory() {
       html += `<div class="buddy-date">${esc(shortLabel(last))}</div>`;
     }
     const me = m.who === 'me';
-    html += `<div class="buddy-row ${me ? 'sent' : ''}">${me ? '' : buddyAvatar}<div class="buddy-speech"><div>${esc(m.text)}</div>${me ? '' : buddyDisplayCard(m.card, index, m.day === today())}</div></div>`;
+    html += `<div class="buddy-row ${me ? 'sent' : ''}">${me ? '' : buddyAvatar}<div class="buddy-speech"><div>${esc(m.text)}</div>${me ? '' : buddyDisplayCard(m.card, index, m.day === today())}${m.online ? '<small class="buddy-source">' + ic('auto_awesome') + ' 在线分析</small>' : ''}${m.retry && m.day === today() && index === messages.length - 1 && onlineBuddy() ? button('重试分析', 'retryBuddy(' + index + ')', 'link buddy-retry') : ''}</div></div>`;
   }
   return html;
 }
@@ -146,6 +147,8 @@ function buddyCue() {
     return prompt('photo_camera', '拍照记' + slots[buddyReminder.s], 'buddyCamera()');
   }
   if (!b) return '';
+  const last = lastBuddyCard();
+  if (drafts.length === 1 && last?.inline && last.draftId === b.draftId) return '';
   const title =
     drafts.length > 1
       ? drafts.length + ' 份餐食待核对'
@@ -182,11 +185,24 @@ function buddyPrompts() {
 }
 function chat() {
   const empty = !state.messages.length;
+  const service = buddyService();
+  const source = service
+    ? button(
+        service.enabled ? '在线分析' : '本机模式',
+        'buddyCloudSettings()',
+        'buddy-service ' + (service.enabled ? 'on' : '')
+      )
+    : '';
+  const loading = busyAI
+    ? '正在分析…' + button('停止', 'cancelBuddyAnalysis()', 'link')
+    : localPending
+      ? '正在回复…' + button('停止', 'sendLocal()', 'link')
+      : '';
   return `<section class="buddy-chat">
-   <header class="buddy-head">${glyph('arrow_back', 'leaveBuddy()', '返回上一页')}<h1>${empty ? '我的搭子' : esc(state.buddy)}</h1>${glyph('more_horiz', 'buddySettings()', '搭子设置')}</header>
+   <header class="buddy-head">${glyph('arrow_back', 'leaveBuddy()', '返回上一页')}<div class="buddy-who"><h1>${empty ? '我的搭子' : esc(state.buddy)}</h1>${source}</div>${glyph('more_horiz', 'buddySettings()', '搭子设置')}</header>
    <div id="chatlog" role="log" aria-live="polite" aria-label="与搭子的对话">
      ${empty ? buddyHello() : buddyHistory()}
-     ${busyAI || localPending ? `<div class="buddy-busy">正在回复…${localPending ? button('停止', 'sendLocal()', 'link') : ''}</div>` : ''}
+     ${loading ? `<div class="buddy-busy" role="status">${loading}</div>` : ''}
    </div>
    ${buddyCue()}
    <footer class="buddy-compose">
@@ -221,7 +237,7 @@ function buddyTyping() {
   buddyInput = t.value;
   t.style.height = 'auto';
   t.style.height = Math.max(42, Math.min(112, t.scrollHeight)) + 'px';
-  t.parentNode.querySelector('.buddy-send').disabled = !t.value.trim();
+  t.parentNode.querySelector('.buddy-send').disabled = !t.value.trim() || busyAI || localPending;
 }
 function buddyEnter(e) {
   if (e.key !== 'Enter' || e.isComposing || e.keyCode === 229 || e.shiftKey) return;
@@ -244,21 +260,34 @@ function sendPreset(q) {
   sendChat(q);
 }
 function sendChat(prompt) {
-  const q = (prompt || $('say').value).trim();
-  if (!q) return;
+  const q = (prompt || $('say').value).trim().slice(0, 1600);
+  if (!q || busyAI || localPending) return;
   day = today();
-  const response = buddyReply(q.replace(/\s+/g, ''));
-  if (!response && !prompt && !localPending && bridge?.localStatus() === 'ready') {
+  const clean = q.replace(/\s+/g, '');
+  const service = onlineBuddy();
+  let response = refineBuddyDraft(clean);
+  if (!response) {
+    const choice = buddyChoice(clean, service);
+    if (choice && choice.mode !== 'local') return requestBuddy(q, choice, service, !!prompt);
+    response = choice?.local;
+  }
+  if (!response) {
+    const askAboutFood =
+      /(?:分析|评价|怎么样|够不够|多少热量|多少千卡|热量多少|摄入多少)/.test(clean) &&
+      /吃|喝|饮食|餐|蛋白|食物/.test(clean);
+    response = askAboutFood ? localMealQuestion(clean, buddyDate(clean)) : buddyReply(clean);
+  }
+  if (!response && service)
+    return requestBuddy(q, { mode: 'question', d: buddyDate(clean) }, service, !!prompt);
+  if (!response && !prompt && bridge?.localStatus?.() === 'ready') {
     sendLocal();
     return;
   }
   chatLine('me', q);
-  const fallback = bridge?.aiName()
-    ? '需要更详细的解答，可以从右上角选择「问在线模型」。'
-    : '可以说“午餐吃了半碗米饭和一个鸡蛋”，或“今天改成 10 分钟拉伸”。';
-  const text =
-    response?.text || (/你好|在吗|嗨|您好/.test(q) ? '我在。今天想换个训练，还是先看看下一餐？' : fallback);
-  chatLine('buddy', text, response?.card);
+  const fallback = /你好|在吗|嗨|您好/.test(q)
+    ? '我在。今天想换个训练，还是先看看下一餐？'
+    : '可以说“早餐吃了肉肠粉”，或“今天改成 10 分钟拉伸”。';
+  chatLine('buddy', response?.text || fallback, response?.card);
   if (!save()) {
     restoreMealDraftAfterError();
     return;
@@ -268,7 +297,7 @@ function sendChat(prompt) {
   response?.after?.();
 }
 function buddySettings() {
-  const ai = bridge?.aiName();
+  const ai = buddyService();
   const opts =
     panel(
       sfRow(
@@ -295,12 +324,16 @@ function buddySettings() {
       (bridge && state.messages.length
         ? sfRow('朗读最近回复', '', 'shut();speakLast()', markIcon('volume_up'))
         : '') +
-        (ai
+        (bridge
           ? sfRow(
-              '问在线模型',
-              '发送输入框里的问题和今天的饮食摘要',
-              'sendCloud()',
-              markIcon('chat_bubble_outline')
+              '搭子在线分析',
+              ai
+                ? ai.enabled
+                  ? '已开启 · ' + (ai.dedicated ? '问答服务' : '沿用计划 AI') + ' · ' + ai.model
+                  : '已关闭 · 使用本机处理'
+                : '配置问答模型或计划 AI',
+              'buddyCloudSettings()',
+              markIcon('auto_awesome')
             )
           : '') +
         sfRow(
@@ -329,30 +362,4 @@ function buddyAutoSettings() {
 function toggleAutoMeals() {
   state.autoMeal = state.autoMeal === false;
   if (save()) buddySettings();
-}
-function sendCloud() {
-  if (busyAI || !bridge?.aiName()) return;
-  const q = $('say').value.trim();
-  if (!q) {
-    shut();
-    $('say').focus();
-    toast('先在输入框写下想问的问题');
-    return;
-  }
-  chatLine('me', q);
-  if (!save()) return;
-  busyAI = true;
-  buddyInput = '';
-  shut();
-  render();
-  bridge.askAI(
-    q,
-    '今天的记录摘要：' +
-      diarySummary(today()) +
-      '。所记食物：' +
-      meals(today())
-        .slice(-25)
-        .map((x) => x.name + ' ' + x.g + 'g')
-        .join('、')
-  );
 }

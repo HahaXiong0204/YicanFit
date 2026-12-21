@@ -37,7 +37,7 @@ try{
         & $adb -s $Device shell am start -W -n "$pkg/cn.shike.diary.CheckServices" --es run $trial |Out-Null
         $log=& $adb -s $Device logcat -d -s DiaryQA:I |Select-String $trial
         $log
-        if(!($log -match 'PASS 16')){throw 'service settings test did not pass'}
+        if(!($log -match 'PASS 22')){throw 'service settings test did not pass'}
     }finally{
         & $adb -s $Device uninstall $pkg
     }

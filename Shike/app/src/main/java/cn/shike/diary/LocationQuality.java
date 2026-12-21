@@ -56,6 +56,12 @@ final class LocationQuality {
         );
     }
 
+    // An address lookup must never age a valid fix past the fresh-position limit.
+    static long labelBudgetMs(long ageMs) {
+        if (ageMs < 0 || ageMs > MAX_AGE_MS) return 0;
+        return Math.min(1800L, Math.max(0L, MAX_AGE_MS - ageMs - 400L));
+    }
+
     // AMap's coordinate conversion endpoint accepts six decimal places.
     static String apiCoordinate(double value) {
         return String.format(Locale.US, "%.6f", value);

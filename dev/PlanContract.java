@@ -154,5 +154,51 @@ public final class PlanContract {
             throw new AssertionError("empty input");
         } catch (JSONException expected) {}
         System.out.println("PASS empty inputs, invalid JSON, status 401 + 429, no network");
+        status = 200;
+        JSONObject request = new JSONObject()
+            .put("mode", "log")
+            .put("question", "早上吃了肠粉，肉的")
+            .put("slot", "早餐")
+            .put("lat", 22.1)
+            .put("key", "must not be sent");
+        reply = envelope(
+            "{\"reply\":\"你大概吃了多少？\",\"dishes\":[{\"name\":\"肉肠粉\",\"grams\":null}]}"
+        );
+        JSONObject answer = MealAI.buddy(
+            MealAI.endpoint("https://api.deepseek.com"),
+            "deepseek-flash",
+            "",
+            request.toString(),
+            connection -> true
+        );
+        JSONObject payload = new JSONObject(body.toString("UTF-8"));
+        JSONObject sent = new JSONObject(
+            payload.getJSONArray("messages").getJSONObject(1).getString("content")
+        );
+        require(
+            !sent.has("lat") && !sent.has("key") && "早上吃了肠粉，肉的".equals(sent.getString("question")),
+            "buddy data"
+        );
+        require(
+            "json_object".equals(payload.getJSONObject("response_format").getString("type")),
+            "structured analysis"
+        );
+        require(
+            "肉肠粉".equals(answer.getJSONArray("dishes").getJSONObject(0).getString("name")),
+            "meal result"
+        );
+        try {
+            MealAI.buddy(
+                MealAI.endpoint("https://api.deepseek.com"),
+                "deepseek-flash",
+                "",
+                request.toString(),
+                connection -> false
+            );
+            throw new AssertionError("must cancel");
+        } catch (IOException expected) {
+            require(body.size() == 0, "cancelled before sending");
+        }
+        System.out.println("PASS Android buddy request, lean context, structured breakfast and cancellation");
     }
 }

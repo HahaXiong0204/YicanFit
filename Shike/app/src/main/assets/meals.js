@@ -227,7 +227,13 @@ function mealEditor() {
       '<div class="split"><div><h3>' +
       esc(v[0]) +
       '</h3><small class="micro">' +
-      (v[7] === 'estimate' ? '家常做法估值' : 'USDA 食品成分数据') +
+      (String(v[7]).startsWith('HK-CFS')
+        ? '香港食物安全中心'
+        : v[7] === 'estimate-meat-roll'
+          ? '肉馅肠粉参考估值'
+          : v[7] === 'estimate'
+            ? '家常做法估值'
+            : 'USDA 食品成分数据') +
       ' · 每 100 g 约 ' +
       round(v[1]) +
       ' 千卡</small></div>' +

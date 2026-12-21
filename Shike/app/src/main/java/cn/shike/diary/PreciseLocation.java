@@ -29,12 +29,17 @@ final class PreciseLocation {
         );
     }
 
+    static long ageMs(Location fix) {
+        long time = fix.getElapsedRealtimeNanos();
+        long elapsed = SystemClock.elapsedRealtimeNanos() - time;
+        return time <= 0 || elapsed < 0 ? -1L : elapsed / 1000000L;
+    }
+
     static boolean usable(Location fix) {
-        if (fix == null || !fix.hasAccuracy()) return false;
-        long age = SystemClock.elapsedRealtimeNanos() - fix.getElapsedRealtimeNanos();
         return (
-            age >= 0 &&
-            LocationQuality.usable(fix.getLatitude(), fix.getLongitude(), fix.getAccuracy(), age / 1000000L)
+            fix != null &&
+            fix.hasAccuracy() &&
+            LocationQuality.usable(fix.getLatitude(), fix.getLongitude(), fix.getAccuracy(), ageMs(fix))
         );
     }
 }

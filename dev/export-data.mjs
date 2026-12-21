@@ -42,7 +42,7 @@ export default async function exportData({ run }) {
       '脂肪（克/100克）',
       '参考份量（克）',
       '原始说明',
-      'FDC 编号或估值标记',
+      '食物来源编号或估值标记',
     ],
     foods.map((f, i) => [i, ...f])
   );

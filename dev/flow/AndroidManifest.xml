@@ -1,0 +1,16 @@
+<manifest
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <application>
+        <provider
+            android:name=".CaptureProvider"
+            android:authorities="cn.shike.diary.flowqa.camera"
+            tools:replace="android:authorities" />
+    </application>
+    <instrumentation
+        android:name="cn.shike.diary.DiaryFlow"
+        android:targetPackage="cn.shike.diary.flowqa" />
+</manifest>

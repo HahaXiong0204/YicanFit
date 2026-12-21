@@ -356,7 +356,7 @@ function saveBatchItems(b, items, auto = false) {
     auto,
   };
   if (b.path || b.fromBuddy) {
-    if (b.draftId) state.messages = state.messages.filter((m) => m.card?.draftId !== b.draftId);
+    retireBuddyDraft(b.draftId);
     chatLine('buddy', msg + '。', card);
   }
   if (!save()) {

@@ -19,11 +19,9 @@ import android.widget.*;
 import androidx.exifinterface.media.ExifInterface;
 import cn.shike.diary.ServicePreferences.Slot;
 import java.io.*;
-import java.net.URL;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import javax.net.ssl.HttpsURLConnection;
 import org.json.*;
 
 public class MainActivity extends Activity {
@@ -79,6 +77,7 @@ public class MainActivity extends Activity {
     private final java.util.concurrent.atomic.AtomicBoolean mealAiBusy =
         new java.util.concurrent.atomic.AtomicBoolean();
     private ServicePreferences services;
+    private BuddyAnalysis buddyAnalysis;
 
     private JSONObject mealAiConfig() {
         return services.read(Slot.MEALS);
@@ -324,6 +323,7 @@ public class MainActivity extends Activity {
         super.onCreate(state);
         prefs = getSharedPreferences("journal", 0);
         services = new ServicePreferences(prefs);
+        buddyAnalysis = new BuddyAnalysis(services, this::emit, jobs);
         jobs.execute(() -> {
             for (Slot slot : Slot.values()) services.read(slot);
         });
@@ -1211,8 +1211,23 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void askAI(String query, String context) {
-            jobs.execute(() -> complete(query, context));
+        public String buddyAiInfo() {
+            return buddyAnalysis.info();
+        }
+
+        @JavascriptInterface
+        public boolean setBuddyOnline(boolean enabled) {
+            return services.setBuddyEnabled(enabled);
+        }
+
+        @JavascriptInterface
+        public boolean analyzeBuddy(int id, String request) {
+            return buddyAnalysis.start(id, request);
+        }
+
+        @JavascriptInterface
+        public void cancelBuddy(int id) {
+            buddyAnalysis.cancel(id);
         }
     }
 
@@ -1444,60 +1459,6 @@ public class MainActivity extends Activity {
         dialog.show();
     }
 
-    private void complete(String query, String context) {
-        HttpsURLConnection c = null;
-        try {
-            JSONObject chat = services.read(Slot.CHAT);
-            c = (HttpsURLConnection) MealAI.endpoint(chat.optString("endpoint")).toURL().openConnection();
-            c.setInstanceFollowRedirects(false);
-            c.setConnectTimeout(12000);
-            c.setReadTimeout(45000);
-            c.setRequestMethod("POST");
-            c.setRequestProperty("Content-Type", "application/json");
-            String token = chat.optString("key");
-            if (!token.isEmpty()) c.setRequestProperty("Authorization", "Bearer " + token);
-            c.setDoOutput(true);
-            JSONArray messages = new JSONArray()
-                .put(
-                    new JSONObject()
-                        .put("role", "system")
-                        .put(
-                            "content",
-                            "你是一餐日记的中文饮食记录伙伴，简短回应。仅依据用户记录，不诊断或建议极端饮食。你不能修改任何记录。"
-                        )
-                )
-                .put(new JSONObject().put("role", "user").put("content", context + "\n" + query));
-            byte[] body = new JSONObject()
-                .put("model", chat.optString("model"))
-                .put("messages", messages)
-                .put("max_tokens", 500)
-                .toString()
-                .getBytes("UTF-8");
-            try (OutputStream o = c.getOutputStream()) {
-                o.write(body);
-            }
-            if (c.getResponseCode() / 100 != 2) throw new IOException("HTTP " + c.getResponseCode());
-            StringBuilder result = new StringBuilder();
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"))) {
-                for (String line; (line = r.readLine()) != null && result.length() < 100000; ) result.append(
-                    line
-                );
-            }
-            emit(
-                "answer",
-                new JSONObject(result.toString())
-                    .getJSONArray("choices")
-                    .getJSONObject(0)
-                    .getJSONObject("message")
-                    .getString("content")
-            );
-        } catch (Exception e) {
-            emit("answer", "模型连接失败，请检查服务地址、模型名称和服务商余额。");
-        } finally {
-            if (c != null) c.disconnect();
-        }
-    }
-
     @Override
     public void onBackPressed() {
         web.evaluateJavascript("window.goBack ? window.goBack() : false", v -> {
@@ -1552,6 +1513,7 @@ public class MainActivity extends Activity {
         weather.stop();
         forecastJobs.shutdownNow();
         mealAiJobs.shutdownNow();
+        if (buddyAnalysis != null) buddyAnalysis.close();
         if (tts != null) tts.shutdown();
         cancelImport = true;
         if (generating) try {

@@ -134,6 +134,9 @@ window.jumpTo=function(k){
   case 'sports23':demoDay();setSportMode('outdoor');visit('sports');break;
   case 'more':setSportMode('more');visit('sports');break;
   case 'chat':visit('chat');break;
+  case 'riceRoll':
+    demoReset();state.meals=state.meals.filter(x=>x.day!==today());state.messages=[];visit('chat');
+    sendPreset('早上吃了肠粉，肉的');break;
   case 'buddyDemo':
     demoReset();visit('chat');
     sendPreset('今天只有15分钟，改成室内练');

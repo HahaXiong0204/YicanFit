@@ -114,7 +114,9 @@ function planWeather(d) {
     locationContext && locationContext !== 'nearDining'
       ? '精确定位中'
       : state.followWeather && positionNotice
-        ? '重新定位'
+        ? d === today() && cachedWeather()
+          ? '上次 ' + forecastTime()
+          : '重新定位'
         : weatherBusy
           ? '正在更新…'
           : weatherMessage

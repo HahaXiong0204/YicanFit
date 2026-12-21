@@ -1,6 +1,14 @@
-# 一餐日记 2.3.0
+# 一餐日记 2.3.1
 
-面向安卓的本地运动与饮食日记。包名 `cn.shike.diary`，版本号 17。界面由内置 WebView 加载本机资源。相机、照片识别、GPS 记录、文件分享、健康连接和模型请求由 Android 代码处理。无需会员、登录或商品功能。
+面向安卓的本地运动与饮食日记。包名 `cn.shike.diary`，版本号 19。界面由内置 WebView 加载本机资源。相机、照片识别、GPS 记录、文件分享、健康连接和模型请求由 Android 代码处理。无需会员、登录或商品功能。
+
+## 2.3.1 搭子与室内定位
+
+- 在搭子里说「早上吃了肠粉，肉的」，检查餐次、菜名和参考份量。接着说「牛肉的」「只吃了半份」或点卡片改份量，点「确认记入」后才计入当天。没说具体馅料时会显示同类食物的估算说明，见[内置数据说明](../docs/DATA.md)。
+- 「帮我分析今天吃得怎么样」「总结最近七天的饮食和运动」会按问题取当天记录或逐日汇总。缺记录的日期留空。也可以问「推荐晚餐」，先看推荐理由和可操作的餐单，确认后再应用。
+- 右上角「搭子设置 → 搭子在线分析」显示使用的模型。先选已配置的问答服务，未配置时可沿用计划 AI。你可以切换回本机。查询时只在需要时附带相关餐食或运动摘要、待确认餐品、候选搭配，以及同一服务最近十分钟内最多两轮当日在线对话。七天汇总发送逐日合计，省略具体菜名和历史对话。不会自动附带照片、体重或定位坐标。服务可能计费。
+- 分析请求可以停止。断网、密钥错误或无法解析回复时会说明原因，可使用本机估算或重试。模型返回的文字只用于显示，外部服务不能直接写入日记或修改计划。兼容服务需支持聊天补全接口，参见 [DeepSeek 结构化输出说明](https://api-docs.deepseek.com/zh-cn/guides/json_mode)。
+- 室内查天气时，同时使用系统可用的卫星、网络和融合定位来源，仍需精确权限。信号弱时可以取消或手动选城市。若没有合格的新位置，约 10 秒后停止等待。仍有精确权限时，可显示六小时内的上次天气与时间，供查看。附近门店、轨迹和训练建议不会把这份缓存当作新位置。参考 [Android LocationManager](https://developer.android.com/reference/android/location/LocationManager)。
 
 ## 2.3.0 今日与运动
 
@@ -87,12 +95,12 @@
 | app/src/main/assets/plan-ai.js、cycle.js、cycle.css | 周期建议、分段编排、校验、整周及单日明细 |
 | app/src/main/assets/program.js、series.js | 训练日历、手动替换、专项安排 |
 | app/src/main/assets/moves.js、pose.js、player.js、gym.js | 课程拆分、离线 3D 示范、跟练、器械记组与计时 |
-| app/src/main/assets/chat.js、buddy-actions.js、buddy-coach.js、buddy-reschedule.js、buddy-food.js | 搭子对话、按日调整与撤销、换餐 |
+| app/src/main/assets/chat.js、buddy-ai.js、buddy-draft.js、buddy-actions.js、buddy-coach.js、buddy-reschedule.js、buddy-food.js | 搭子对话、按日调整与撤销、换餐 |
 | app/src/main/assets/buddy-photo.js、meal-inbox.js、meal-check.js、meal-batch.js、schedule.js | 主动记餐、核对与更正、待处理草稿、按时提醒 |
 | app/src/main/assets/discovery.js、library.js、meal-ideas.js、market.js | 运动库、动作课程互查、食谱推荐与筛选 |
 | app/src/main/java/cn/shike/diary/DishPrediction.java、MealRegions.java、Reminders.java | 菜名判定、餐盘分区、安卓通知 |
 | app/src/main/assets/fuel.js、guide-menu.js、basket.js、meal-text.js、food-zh.js | 餐单、营养、食物搜索、中文份量与多菜核对 |
-| app/src/main/java/cn/shike/diary/MealAI.java、MainActivity.java、ServicePreferences.java | API 请求、Android 数据桥接与凭据保存 |
+| app/src/main/java/cn/shike/diary/MealAI.java、BuddyAnalysis.java、MainActivity.java、ServicePreferences.java | API 请求、Android 数据桥接与凭据保存 |
 | app/src/main/java/cn/shike/diary/TrackService.java、PreciseLocation.java、LocationQuality.java | 精确权限、信号与运动轨迹过滤 |
 | app/src/main/java/cn/shike/diary/TrainingWeather.java、DiningPlaces.java、DiningNavigation.java | 气象、附近门店、路线起点导航 |
 | app/src/main/assets/route-map.js、outdoor.js 和 Android MapTiles.java | 运动中地图、路线回看与底图缓存 |
@@ -144,6 +152,6 @@ foreach ($test in 'agenda','flows','edges','focus','cyclecheck','usability','bud
 }
 ```
 
-网页预览使用固定样例与本地模拟结果，没有 API 访问。测试使用独立的临时浏览器目录。Android 合约测试可在完成 cyclecheck 后运行 dev/contract.ps1，还需名为 FitnessQA 的安卓 15 模拟器（默认 emulator-5574）。执行 dev/service-check.ps1 可在该模拟器独立测试应用中检查令牌迁移、服务变更和清除。计划合约测试只在独立测试进程中使用内存响应，覆盖 7 天、14 天、格式错误与服务报错。项目的 60 段示范均已内置。要重新渲染，请安装含 libx264 的 FFmpeg 并执行 `node dev/motion/run.mjs make`，也可在 make 后追加单个动作 ID。
+网页预览使用固定样例与本地模拟结果，没有 API 访问。测试使用独立的临时浏览器目录。Android 合约测试可在完成 cyclecheck 后运行 dev/contract.ps1，还需名为 FitnessQA 的安卓 15 模拟器（默认 emulator-5574）。执行 dev/service-check.ps1 可在该模拟器独立测试应用中检查令牌迁移、服务变更和清除。计划合约测试只在独立测试进程中使用内存响应，覆盖 7 天、14 天、格式错误与服务报错。通过 dev/flow-check.ps1 可另外验证 WebView、安卓模型请求、日记保存与模拟网络定位，详见[测试说明](../docs/TESTING.md)。项目的 60 段示范均已内置。要重新渲染，请安装含 libx264 的 FFmpeg 并执行 `node dev/motion/run.mjs make`，也可在 make 后追加单个动作 ID。
 
 已验证签名、Android 15 模拟器覆盖安装与本机记录恢复、首次设置恢复、训练播放、器械组数、模拟轨迹、跨年周期和页面布局。云端实付调用、手机相机精度、户外 GPS 精度、第三方地图实际路线和特定手机的后台管理需在各自设备和服务环境复测。
