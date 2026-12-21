@@ -1,0 +1,37 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace = 'cn.shike.diary'
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = 'cn.shike.diary'
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 17
+        versionName = '2.3.0'
+    }
+
+    compileOptions {
+        encoding = 'UTF-8'
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
+    androidResources {
+        noCompress += ['tflite', 'onnx']
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.aar', '*.jar'])
+    testImplementation fileTree(dir: 'test-libs', include: ['*.jar'])
+}
